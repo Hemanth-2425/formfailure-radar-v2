@@ -36,3 +36,29 @@ runButton.addEventListener("click", async () => {
     document.querySelector("#test-status").textContent="Error";
   } finally { runButton.disabled=false; }
 });
+
+const milestones = [
+ ["Foundation & CI","done","Repository scaffold and automated smoke-test pipeline."],
+ ["Local scan engine","done","Playwright exercises the bundled sample form."],
+ ["Dashboard & reports","done","Dashboard, findings view and JSON/HTML exports."],
+ ["Accessibility & evidence","next","Keyboard, focus, labels and screenshot evidence."],
+ ["Secure URL scanning","next","Authorisation, SSRF protection and bounded requests."],
+ ["AI diagnosis & history","next","Evidence-grounded explanations and regression history."]
+];
+function renderProgress(data) {
+ const pct=data.percent;
+ document.querySelector("#overall-progress").textContent=data.stage;
+ document.querySelector("#progress-percent").textContent=pct+"%";
+ document.querySelector("#progress-fill").style.width=pct+"%";
+ document.querySelector("#milestones").innerHTML=milestones.map(([name,state,desc],i)=>`<div class="milestone"><span class="milestone-mark ${state}">${state==="done"?"✓":i+1}</span><div><strong>${esc(name)}</strong><p>${esc(desc)}</p></div><span class="milestone-state">${state==="done"?"DONE":state==="next"?"PLANNED":"IN PROGRESS"}</span></div>`).join("");
+ const ci=data.latestRun;
+ document.querySelector("#ci-status").textContent=ci ? (ci.conclusion==="success"?"All checks passed":ci.conclusion==="failure"?"Checks failed":ci.status==="in_progress"?"Tests running":ci.status==="queued"?"Tests queued":ci.status) : "No run found";
+ document.querySelector("#ci-detail").textContent=ci ? `Run #${ci.run_number} · ${ci.name} · ${new Date(ci.updated_at).toLocaleString()}` : "Waiting for the first workflow run.";
+ document.querySelector("#ci-link").href=ci?.html_url || "https://github.com/Hemanth-2425/formfailure-radar-v2/actions";
+ document.querySelector("#refresh-label").textContent="Updated "+new Date(data.updatedAt).toLocaleTimeString();
+}
+async function refreshProgress(){
+ try {const r=await fetch("/api/progress");if(!r.ok)throw new Error("Progress endpoint unavailable");renderProgress(await r.json());}
+ catch(e){document.querySelector("#refresh-label").textContent="Live status unavailable";}
+}
+refreshProgress(); setInterval(refreshProgress,30000);
