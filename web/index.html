@@ -26,6 +26,29 @@
 <div class="progress-head"><strong id="overall-progress">Prototype foundation</strong><span id="progress-percent">—</span></div><div class="progress-track"><span id="progress-fill"></span></div>
 <div class="milestones" id="milestones"></div>
 <div class="ci-box"><div><div class="eyebrow">LATEST AUTOMATED TEST</div><strong id="ci-status">Loading GitHub Actions…</strong><p id="ci-detail">Reading the latest workflow run.</p></div><a class="secondary" id="ci-link" href="https://github.com/Hemanth-2425/formfailure-radar-v2/actions" target="_blank" rel="noreferrer">View CI</a></div>
+<div class="build-flow">
+ <div class="panel-head flow-head"><div><div class="eyebrow">PRODUCT WORKFLOW</div><h2>How F2R works</h2><p class="section-note">Solid green = implemented in the current prototype · amber = under development · grey = planned.</p></div></div>
+ <div class="flow-grid">
+  <div class="flow-node done"><span>01</span><b>Choose form</b><small>Bundled sample form</small><i>Implemented</i></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node done"><span>02</span><b>Browser runner</b><small>Playwright opens and exercises form</small><i>Implemented</i></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node working"><span>03</span><b>Quality checks</b><small>Validation, browser errors, accessibility audit</small><i>Audit integrated; test coverage in progress</i></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node done"><span>04</span><b>Evidence & report</b><small>Findings plus JSON / HTML exports</small><i>Basic reporting implemented</i></div>
+ </div>
+ <div class="flow-next">
+  <div class="flow-node planned"><span>05</span><b>Secure URL scanning</b><small>Authorised targets, SSRF and redirect protections</small><i>Planned</i></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node planned"><span>06</span><b>AI diagnosis</b><small>Evidence-linked explanations with human review</small><i>Planned</i></div>
+  <div class="flow-arrow">→</div>
+  <div class="flow-node planned"><span>07</span><b>History & regression</b><small>Compare scans and track fixes</small><i>Planned</i></div>
+ </div>
+</div>
+<div class="activity-box">
+ <div class="panel-head"><div><div class="eyebrow">LIVE REPOSITORY ACTIVITY</div><h2>What is being implemented</h2><p class="section-note">Pulled from the latest commits on GitHub. This is real repository activity, not a simulated progress animation.</p></div><a class="secondary" href="https://github.com/Hemanth-2425/formfailure-radar-v2/commits/main" target="_blank" rel="noreferrer">All commits</a></div>
+ <div id="activity-feed" class="activity-feed"><p class="muted">Loading recent implementation activity…</p></div>
+</div>
 </section>
 <section class="panel" id="scan">
 <div class="panel-head"><div><div class="eyebrow">01 / NEW SCAN</div><h2>Start a form check</h2></div><span class="tag">SAFE DEMO</span></div>
