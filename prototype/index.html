@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>F2R — Form Quality Intelligence</title>
+<style>
+:root{--bg:#0b0d12;--panel:#121620;--panel2:#171d29;--line:#252d3c;--muted:#8993a6;--text:#edf1f8;--blue:#6b8cff;--cyan:#50d7d0;--red:#ff6b78;--amber:#f4bd61;--green:#63d6a2;--radius:15px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:238px 1fr}.sidebar{background:#0e1118;border-right:1px solid var(--line);padding:24px 16px;display:flex;flex-direction:column;gap:28px}.brand{display:flex;align-items:center;gap:11px;padding:0 8px}.mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#7894ff,#49d4cf);display:grid;place-items:center;color:#081018;font-weight:900;font-size:16px}.brand strong{font-size:17px;letter-spacing:.4px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px;text-transform:uppercase}.nav-label{color:#687386;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;padding:0 11px;margin-bottom:8px}.nav{display:grid;gap:5px}.nav button{border:0;background:transparent;color:#a8b1c1;padding:11px 12px;border-radius:10px;text-align:left;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#1a2231;color:white}.nav .ico{width:18px;text-align:center;color:#8ea5ff}.side-bottom{margin-top:auto;border:1px solid var(--line);background:#121722;border-radius:13px;padding:13px}.side-bottom small{color:var(--muted)}.side-bottom b{display:block;margin:4px 0}.main{min-width:0}.topbar{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#0d1017}.crumb{color:var(--muted)}.crumb b{color:var(--text)}.top-actions{display:flex;align-items:center;gap:12px}.pill{border:1px solid #28463f;background:#10231f;color:var(--green);padding:6px 10px;border-radius:20px;font-size:11px}.avatar{width:32px;height:32px;border-radius:50%;background:#27324a;display:grid;place-items:center;font-weight:700}.content{max-width:1420px;margin:auto;padding:32px 34px 60px}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:25px}.eyebrow{color:#91a7ff;font-size:11px;letter-spacing:1.7px;text-transform:uppercase;font-weight:700}.h1{font-size:29px;letter-spacing:-.8px;margin:5px 0 4px}.sub{color:var(--muted);margin:0}.btn{border:1px solid var(--line);background:#1a2230;color:var(--text);padding:10px 15px;border-radius:10px;font-weight:650}.btn:hover{border-color:#637ce0}.btn.primary{background:linear-gradient(110deg,#718dff,#5d75e5);border:0;color:white;box-shadow:0 7px 22px #506ce833}.btn.ghost{background:transparent}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}.stat,.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}.stat{padding:17px 18px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:27px;margin:8px 0 1px;letter-spacing:-.7px}.trend{font-size:11px;color:var(--green)}.grid-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(280px,.85fr);gap:16px}.panel{padding:20px;margin-bottom:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:17px}.panel h3{margin:0;font-size:15px}.muted{color:var(--muted)}.scan-box{border:1px dashed #3a4965;border-radius:13px;background:linear-gradient(135deg,#151e2c,#111721);padding:19px}.field-label{display:block;font-size:11px;color:#aeb8c9;margin-bottom:7px;font-weight:700}.input{width:100%;background:#0c111a;border:1px solid #303b4e;color:white;padding:12px;border-radius:9px;outline:none}.input:focus{border-color:#718dff;box-shadow:0 0 0 3px #718dff22}.field-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end}.hint{font-size:11px;color:var(--muted);margin-top:8px}.scan-actions{display:flex;gap:10px;align-items:center;margin-top:15px;flex-wrap:wrap}.checks{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:17px}.check{background:#101722;border:1px solid #263143;border-radius:9px;padding:10px}.check b{display:block;font-size:12px}.check small{color:var(--muted);font-size:10px}.check i{font-style:normal;color:var(--cyan);margin-right:5px}.activity{display:grid;gap:15px}.activity-item{display:flex;gap:11px;align-items:flex-start}.dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);margin-top:6px;box-shadow:0 0 0 4px #50d7d018}.activity-item b{display:block;font-size:12px}.activity-item small{color:var(--muted);font-size:11px}.bar-wrap{display:grid;gap:12px}.bar-row{display:grid;grid-template-columns:95px 1fr 28px;gap:10px;align-items:center;font-size:11px;color:#b4bdcc}.bar{height:7px;background:#242d3b;border-radius:9px;overflow:hidden}.bar span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#6c8cff,#50d7d0)}.section{display:none}.section.active{display:block}.table{width:100%;border-collapse:collapse}.table th{text-align:left;color:#7f8a9e;font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:600;padding:10px;border-bottom:1px solid var(--line)}.table td{padding:13px 10px;border-bottom:1px solid #202838;font-size:12px}.table tr:last-child td{border:0}.status{font-size:10px;padding:4px 8px;border-radius:20px;background:#33251a;color:var(--amber)}.status.pass{background:#10271f;color:var(--green)}.status.high{background:#351b24;color:#ff8792}.finding{border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:10px;background:#10151e}.finding-top{display:flex;justify-content:space-between;gap:10px}.finding h4{margin:0 0 4px;font-size:13px}.finding p{margin:0;color:var(--muted);font-size:11px}.tag{font-size:10px;color:#ff929d;background:#341c24;padding:4px 8px;border-radius:20px;height:max-content}.tag.medium{color:var(--amber);background:#332819}.tag.low{color:#9eafff;background:#202a45}.evidence{margin-top:11px;background:#0b1018;border:1px solid #222d3c;padding:10px;border-radius:8px;color:#aab6ca;font:11px ui-monospace,monospace}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.empty{padding:34px;text-align:center;color:var(--muted)}.toast{position:fixed;right:22px;bottom:22px;background:#172335;border:1px solid #405273;color:white;padding:13px 17px;border-radius:11px;box-shadow:0 12px 40px #0008;display:none;z-index:20}.toast.show{display:block}.modal-back{position:fixed;inset:0;background:#05070bd9;display:none;place-items:center;padding:20px;z-index:10}.modal-back.show{display:grid}.modal{width:min(540px,100%);background:#141b27;border:1px solid #344158;border-radius:16px;padding:23px;box-shadow:0 25px 80px #0009}.modal h2{margin:0 0 6px}.modal p{color:var(--muted);font-size:12px}.modal-foot{display:flex;justify-content:flex-end;gap:9px;margin-top:18px}.progress{height:6px;background:#283245;border-radius:9px;overflow:hidden;margin:16px 0}.progress span{display:block;width:0;height:100%;background:linear-gradient(90deg,#6b8cff,#50d7d0);transition:width .4s}.notice{font-size:10px;color:#aab4c4;border:1px solid #344157;border-radius:8px;padding:9px;margin-top:12px}.report-card{display:flex;justify-content:space-between;gap:15px;padding:14px;border-bottom:1px solid var(--line)}.report-card:last-child{border:0}.report-card b{font-size:12px}.report-card small{display:block;color:var(--muted);font-size:10px}.mobile-menu{display:none}
+@media(max-width:980px){.app{grid-template-columns:70px 1fr}.sidebar{padding:20px 10px}.brand{padding:0 7px}.brand div:last-child,.nav-label,.nav button span:last-child,.side-bottom{display:none}.nav button{justify-content:center;font-size:17px}.grid-main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:620px){.app{display:block}.sidebar{height:62px;position:sticky;top:0;z-index:5;flex-direction:row;align-items:center;justify-content:space-between;padding:10px 14px;border-right:0;border-bottom:1px solid var(--line)}.brand div:last-child{display:block}.nav{display:flex}.nav button{padding:8px}.nav button span:last-child{display:none}.sidebar>div:nth-child(2),.side-bottom{display:none}.topbar{height:52px;padding:0 16px}.content{padding:23px 15px}.pagehead{display:block}.pagehead>.btn{margin-top:15px}.h1{font-size:24px}.stats{gap:9px}.stat{padding:13px}.stat strong{font-size:22px}.checks{grid-template-columns:1fr 1fr}.field-row{grid-template-columns:1fr}.table-wrap{overflow:auto}.table{min-width:550px}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="mark">F2</div><div><strong>F2R</strong><small>Form quality intelligence</small></div></div>
+ <div><div class="nav-label">Workspace</div><nav class="nav">
+  <button class="active" data-page="overview"><span class="ico">◫</span><span>Overview</span></button>
+  <button data-page="scans"><span class="ico">⌕</span><span>Scans</span></button>
+  <button data-page="findings"><span class="ico">⚑</span><span>Findings</span></button>
+  <button data-page="reports"><span class="ico">▤</span><span>Reports</span></button>
+ </nav></div>
+ <div><div class="nav-label">Manage</div><nav class="nav">
+  <button data-page="settings"><span class="ico">⚙</span><span>Settings</span></button>
+ </nav></div>
+ <div class="side-bottom"><small>PROJECT WORKSPACE</small><b>Demo Registration</b><small>Local sample · Synthetic data</small></div>
+</aside>
+<main class="main">
+ <header class="topbar"><div class="crumb">Workspace <span> / </span><b id="crumb">Overview</b></div><div class="top-actions"><span class="pill">● Demo environment</span><div class="avatar">H</div></div></header>
+ <div class="content">
+  <section class="section active" id="overview">
+   <div class="pagehead"><div><div class="eyebrow">FORM QUALITY INTELLIGENCE</div><h1 class="h1">Good evening. Here's your radar.</h1><p class="sub">See what is breaking, why it matters, and what to fix next.</p></div><button class="btn primary" id="newScan">＋ New scan</button></div>
+   <div class="stats">
+    <div class="stat"><div class="stat-top">Total scans <span>↗</span></div><strong id="statScans">12</strong><div class="trend">↑ 3 this week</div></div>
+    <div class="stat"><div class="stat-top">Open findings <span>⚑</span></div><strong id="statOpen">08</strong><div class="trend" style="color:var(--amber)">3 need attention</div></div>
+    <div class="stat"><div class="stat-top">Passed checks <span>✓</span></div><strong>94.2%</strong><div class="trend">↑ 4.8% from last run</div></div>
+    <div class="stat"><div class="stat-top">Forms monitored <span>▣</span></div><strong>04</strong><div class="trend">Across 2 projects</div></div>
+   </div>
+   <div class="grid-main">
+    <div>
+     <div class="panel">
+      <div class="panel-head"><div><h3>Start a form scan</h3><div class="muted" style="font-size:11px;margin-top:3px">Test a form and turn failures into actionable evidence.</div></div><span class="pill">LOCAL DEMO</span></div>
+      <div class="scan-box">
+       <label class="field-label" for="targetUrl">FORM URL OR SAMPLE TARGET</label>
+       <div class="field-row"><input class="input" id="targetUrl" value="Bundled sample registration form" readonly><button class="btn primary" id="scanNow">Run scan →</button></div>
+       <div class="hint">This UX prototype runs a simulated scan. It does not contact or test external websites.</div>
+       <div class="checks">
+        <div class="check"><b><i>✓</i> Form behaviour</b><small>Required & conditional fields</small></div>
+        <div class="check"><b><i>✓</i> Accessibility</b><small>Labels & semantics</small></div>
+        <div class="check"><b>◌ Evidence capture</b><small>Steps & browser signals</small></div>
+       </div>
+      </div>
+     </div>
+     <div class="panel"><div class="panel-head"><h3>Recent scan activity</h3><button class="btn ghost" data-goto="scans">View all →</button></div>
+      <div class="table-wrap"><table class="table"><thead><tr><th>Target</th><th>Last scan</th><th>Findings</th><th>Status</th></tr></thead><tbody id="recentRows">
+       <tr><td><b>Registration form</b><br><span class="muted">sample.local/register</span></td><td>Today, 10:42 AM</td><td>3</td><td><span class="status">Review</span></td></tr>
+       <tr><td><b>Contact form</b><br><span class="muted">sample.local/contact</span></td><td>Yesterday</td><td>1</td><td><span class="status pass">Passed</span></td></tr>
+       <tr><td><b>Volunteer intake</b><br><span class="muted">sample.local/apply</span></td><td>Dec 18</td><td>4</td><td><span class="status">Review</span></td></tr>
+      </tbody></table></div>
+     </div>
+    </div>
+    <div>
+     <div class="panel"><div class="panel-head"><h3>Findings by severity</h3><span class="muted" style="font-size:10px">Open issues</span></div>
+      <div class="bar-wrap"><div class="bar-row"><span>Critical</span><div class="bar"><span style="width:8%;background:var(--red)"></span></div><b>1</b></div><div class="bar-row"><span>High</span><div class="bar"><span style="width:42%;background:#f18b78"></span></div><b>3</b></div><div class="bar-row"><span>Medium</span><div class="bar"><span style="width:55%;background:var(--amber)"></span></div><b>4</b></div><div class="bar-row"><span>Low</span><div class="bar"><span style="width:25%;background:#7d91e9"></span></div><b>2</b></div></div>
+     </div>
+     <div class="panel"><div class="panel-head"><h3>Latest insights</h3><span class="pill">AI ASSIST</span></div><div class="activity">
+      <div class="activity-item"><span class="dot"></span><div><b>Missing accessible name detected</b><small>Registration form · High · 12 min ago</small></div></div>
+      <div class="activity-item"><span class="dot" style="background:var(--amber)"></span><div><b>Conditional field not announced</b><small>Volunteer intake · Medium · Yesterday</small></div></div>
+      <div class="activity-item"><span class="dot" style="background:var(--blue)"></span><div><b>Invalid email correctly rejected</b><small>Contact form · Passed · Yesterday</small></div></div>
+     </div><div class="notice">AI explanations are illustrative in this prototype. Findings shown here are sample data, not verified scan results.</div></div>
+    </div>
+   </div>
+  </section>
+  <section class="section" id="scans">
+   <div class="pagehead"><div><div class="eyebrow">ACTIVITY</div><h1 class="h1">Scans</h1><p class="sub">Review previous test runs and their outcomes.</p></div><button class="btn primary" id="newScan2">＋ New scan</button></div>
+   <div class="panel"><div class="panel-head"><h3>Scan history</h3><span class="muted">Demo records</span></div><div class="table-wrap"><table class="table"><thead><tr><th>Scan ID</th><th>Target</th><th>Date</th><th>Checks</th><th>Findings</th><th>Status</th></tr></thead><tbody id="scanRows"><tr><td>F2R-012</td><td>Registration form</td><td>Today · 10:42</td><td>18 / 21</td><td>3</td><td><span class="status">Review</span></td></tr><tr><td>F2R-011</td><td>Contact form</td><td>Yesterday</td><td>21 / 21</td><td>0</td><td><span class="status pass">Passed</span></td></tr><tr><td>F2R-010</td><td>Volunteer intake</td><td>Dec 18</td><td>17 / 21</td><td>4</td><td><span class="status">Review</span></td></tr></tbody></table></div></div>
+  </section>
+  <section class="section" id="findings">
+   <div class="pagehead"><div><div class="eyebrow">QUALITY SIGNALS</div><h1 class="h1">Findings</h1><p class="sub">Evidence-linked issues, prioritised by impact.</p></div><button class="btn" id="filterBtn">All severities⌄</button></div>
+   <div class="panel"><div class="panel-head"><h3>Registration form · F2R-012</h3><span class="status">3 require review</span></div>
+    <div class="finding"><div class="finding-top"><div><h4>Form control has no accessible name</h4><p>Input field <code>#phone</code> has no associated label or accessible name.</p></div><span class="tag">HIGH</span></div><div class="evidence">Evidence E-001 · selector: input#phone<br>Observed: aria-label absent · labels.length = 0<br>Reproduce: Open form → inspect Phone number field</div></div>
+    <div class="finding"><div class="finding-top"><div><h4>Broken description reference</h4><p>The email field references a help-text element that does not exist.</p></div><span class="tag medium">MEDIUM</span></div><div class="evidence">Evidence E-002 · selector: input#email<br>Observed: aria-describedby="email-help" → target not found</div></div>
+    <div class="finding"><div class="finding-top"><div><h4>Heading hierarchy skips a level</h4><p>Page heading jumps from H1 to H3, potentially confusing navigation.</p></div><span class="tag low">LOW</span></div><div class="evidence">Evidence E-003 · observed sequence: H1 → H3<br>Suggested review: add an H2 section heading.</div></div>
+    <div class="notice">Findings are illustrative fixtures for UX review. No live website was scanned and no AI diagnosis has been run.</div>
+   </div>
+  </section>
+  <section class="section" id="reports">
+   <div class="pagehead"><div><div class="eyebrow">SHAREABLE OUTPUT</div><h1 class="h1">Reports</h1><p class="sub">A clear record of what was tested and what needs attention.</p></div><button class="btn primary" id="exportReport">↓ Export demo report</button></div>
+   <div class="panel"><div class="panel-head"><h3>Available reports</h3><span class="muted">Prototype preview</span></div>
+    <div class="report-card"><div><b>Registration form · F2R-012</b><small>JSON + HTML preview · 3 sample findings · Today</small></div><span class="status">Review</span></div>
+    <div class="report-card"><div><b>Contact form · F2R-011</b><small>JSON + HTML preview · 0 sample findings · Yesterday</small></div><span class="status pass">Passed</span></div>
+    <div class="report-card"><div><b>Volunteer intake · F2R-010</b><small>JSON + HTML preview · 4 sample findings · Dec 18</small></div><span class="status">Review</span></div>
+    <div class="notice">Exports contain sample UX data only. Production reports will be generated from actual runner evidence.</div>
+   </div>
+  </section>
+  <section class="section" id="settings">
+   <div class="pagehead"><div><div class="eyebrow">WORKSPACE</div><h1 class="h1">Settings</h1><p class="sub">Configure how F2R handles scans and evidence.</p></div></div>
+   <div class="two"><div class="panel"><h3>Scan safety</h3><p class="muted">Prototype defaults for responsible testing.</p><div class="report-card"><div><b>Local sample target</b><small>External targets disabled in this prototype.</small></div><span class="status pass">On</span></div><div class="report-card"><div><b>Synthetic test data</b><small>No real personal data in sample runs.</small></div><span class="status pass">On</span></div><div class="report-card"><div><b>Human review</b><small>AI suggestions require approval.</small></div><span class="status pass">Required</span></div></div><div class="panel"><h3>Project details</h3><p class="muted">Demo Registration</p><div class="report-card"><div><b>Environment</b><small>UX prototype · simulated data</small></div></div><div class="report-card"><div><b>Product</b><small>F2R · Form Quality Intelligence</small></div></div></div></div>
+  </section>
+ </div>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<div class="modal-back" id="modal"><div class="modal"><div class="eyebrow">NEW SCAN</div><h2>Run a sample form scan</h2><p>For this UX preview, F2R will simulate a local sample scan. It will not connect to an external website.</p><label class="field-label">TARGET</label><input class="input" value="Bundled sample registration form" readonly><div class="progress"><span id="progressBar"></span></div><div class="muted" id="scanStatus" style="font-size:12px">Ready to start.</div><div class="modal-foot"><button class="btn" id="cancelScan">Cancel</button><button class="btn primary" id="confirmScan">Start demo scan</button></div></div></div>
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2800)}
+function go(page){$$(".section").forEach(x=>x.classList.toggle("active",x.id===page));$$(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===page));$("#crumb").textContent=page[0].toUpperCase()+page.slice(1);window.scrollTo({top:0,behavior:"smooth"})}
+$$(".nav button").forEach(b=>b.addEventListener("click",()=>go(b.dataset.page)));$$("[data-goto]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.goto)));
+function openModal(){$("#modal").classList.add("show");$("#progressBar").style.width="0";$("#scanStatus").textContent="Ready to start."}
+$("#newScan").onclick=openModal;$("#newScan2").onclick=openModal;$("#scanNow").onclick=openModal;
+$("#cancelScan").onclick=()=>$("#modal").classList.remove("show");
+$("#confirmScan").onclick=()=>{const btn=$("#confirmScan");btn.disabled=true;btn.textContent="Scanning…";let p=0;const steps=["Opening bundled sample form…","Inspecting form controls…","Checking validation behaviour…","Collecting sample evidence…","Preparing demo report…"];$("#scanStatus").textContent=steps[0];const timer=setInterval(()=>{p+=20;$("#progressBar").style.width=p+"%";$("#scanStatus").textContent=steps[Math.min(4,p/20-1)];if(p>=100){clearInterval(timer);$("#modal").classList.remove("show");btn.disabled=false;btn.textContent="Start demo scan";$("#statScans").textContent="13";$("#statOpen").textContent="09";const row=document.createElement("tr");row.innerHTML='<td><b>Registration form</b><br><span class="muted">sample.local/register</span></td><td>Just now</td><td>3</td><td><span class="status">Review</span></td>';$("#recentRows").prepend(row);toast("Demo scan complete · 3 sample findings");go("findings")}},420)};
+$("#exportReport").onclick=()=>{const report={product:"F2R",type:"UX prototype sample report",notice:"Illustrative data only; no live scan performed.",scan:"F2R-012",target:"Bundled sample registration form",findings:[{id:"E-001",severity:"high",title:"Form control has no accessible name",selector:"#phone"},{id:"E-002",severity:"medium",title:"Broken description reference",selector:"#email"},{id:"E-003",severity:"low",title:"Heading hierarchy skips a level",observed:"H1 → H3"}]};const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="f2r-demo-report.json";a.click();URL.revokeObjectURL(a.href);toast("Demo report exported")};
+$("#filterBtn").onclick=()=>toast("All severities shown in this prototype");
+</script>
+</body></html>
