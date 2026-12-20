@@ -34,6 +34,10 @@ const server=createServer(async(req,res)=>{
   if(req.method==="GET" && url.pathname==="/api/report/html"){
    const body=await readFile(resolve(artifacts,"f2r-report.html"));res.writeHead(200,{"content-type":"text/html; charset=utf-8","content-disposition":"attachment; filename=f2r-report.html"});return res.end(body);
   }
+  if(req.method==="GET" && url.pathname==="/prototype"){
+   const body=await readFile(resolve(root,"prototype/index.html"));
+   return send(res,200,body,"text/html; charset=utf-8");
+  }
   if(req.method==="GET"){
    const requested=url.pathname==="/"?"index.html":decodeURIComponent(url.pathname.slice(1));
    const file=resolve(webRoot,requested);
