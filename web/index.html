@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827"><title>F2R — FormFailure Radar</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <a class="brand" href="/"><span class="brand-mark">F2</span><span>F2R<small>FORM QUALITY INTELLIGENCE</small></span></a>
+  <div class="nav-label">WORKSPACE</div><a class="nav active" href="/">◫ &nbsp; Overview</a>
+  <div class="nav-label">TOOLS</div><a class="nav" href="#scan">◎ &nbsp; New scan</a><a class="nav" href="#results">▤ &nbsp; Reports</a>
+  <div class="side-note"><span class="dot"></span> Local demo mode <p>Scans the bundled sample form using synthetic data. External URL scanning is not enabled yet.</p></div>
+</aside>
+<main>
+<header><div><div class="eyebrow">FORM QUALITY INTELLIGENCE</div><h1>Find the failure.<br><em>Explain the cause. Prove the fix.</em></h1></div><div class="top-pill"><span class="dot"></span> Engine ready</div></header>
+<section class="welcome"><div><div class="eyebrow">YOUR WORKSPACE</div><h2>Form health, made visible.</h2><p>Run a controlled browser check, inspect reproducible evidence and export a report.</p></div><div class="welcome-icon">⌁</div></section>
+<section class="stats">
+<div class="stat"><span>LAST SCAN</span><strong id="last-scan">—</strong><small>Local sample</small></div>
+<div class="stat"><span>FINDINGS</span><strong id="finding-count">—</strong><small>Latest run</small></div>
+<div class="stat"><span>TEST STATUS</span><strong class="status-text" id="test-status">Ready</strong><small>Playwright engine</small></div>
+</section>
+<section class="panel" id="scan">
+<div class="panel-head"><div><div class="eyebrow">01 / NEW SCAN</div><h2>Start a form check</h2></div><span class="tag">SAFE DEMO</span></div>
+<label for="target">Target form</label><div class="target-row"><input id="target" value="Bundled sample registration form" readonly><span class="lock">LOCAL</span></div>
+<p class="help">This first build runs against a bundled test form only. URL-based scanning will be added after the authorisation and network-safety controls are implemented.</p>
+<div class="check-list"><span>✓ Conditional field discovery</span><span>✓ Invalid input validation</span><span>✓ Synthetic valid submission</span><span>✓ Browser error capture</span></div>
+<button id="run-scan" class="primary">▶ &nbsp; Run sample scan</button><div id="progress" class="progress" aria-live="polite"></div>
+</section>
+<section class="panel" id="results">
+<div class="panel-head"><div><div class="eyebrow">02 / LATEST RESULTS</div><h2>Scan report</h2></div><div class="actions"><a id="json-link" class="secondary disabled" href="#">JSON</a><a id="html-link" class="secondary disabled" href="#">HTML</a></div></div>
+<div id="empty" class="empty"><div class="empty-icon">▤</div><strong>No scan run yet</strong><p>Run the sample scan to see checks and evidence here.</p></div>
+<div id="report" hidden><div class="report-summary" id="summary"></div><div class="table-wrap"><table><thead><tr><th>CHECK / FINDING</th><th>RESULT</th><th>DETAIL</th></tr></thead><tbody id="finding-rows"></tbody></table></div><h3>Observed evidence</h3><pre id="evidence"></pre></div>
+</section>
+<footer>F2R · Prototype build · Only test systems you are authorised to assess.</footer>
+</main>
+</div><script type="module" src="/app.js"></script>
+</body></html>
