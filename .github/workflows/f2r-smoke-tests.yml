@@ -1,0 +1,38 @@
+name: F2R smoke tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  playwright-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run F2R local sample-form checks
+        run: npm test
+      - name: Upload F2R reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: f2r-test-reports
+          path: artifacts/
+          if-no-files-found: warn
+          retention-days: 14
