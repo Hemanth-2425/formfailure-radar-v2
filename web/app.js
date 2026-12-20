@@ -61,4 +61,12 @@ async function refreshProgress(){
  try {const r=await fetch("/api/progress");if(!r.ok)throw new Error("Progress endpoint unavailable");renderProgress(await r.json());}
  catch(e){document.querySelector("#refresh-label").textContent="Live status unavailable";}
 }
+const refreshButton = document.querySelector("#refresh-dashboard");
+refreshButton.addEventListener("click", async () => {
+ refreshButton.disabled = true;
+ refreshButton.textContent = "↻ Refreshing…";
+ await refreshProgress();
+ refreshButton.disabled = false;
+ refreshButton.textContent = "↻ Refresh";
+});
 refreshProgress(); setInterval(refreshProgress,30000);
