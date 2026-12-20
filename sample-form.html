@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>F2R Sample Registration Form</title>
+  <style>
+    body{font:16px system-ui,sans-serif;background:#f3f6fb;color:#17243b;margin:0;padding:40px}
+    main{max-width:620px;margin:auto;background:white;padding:32px;border-radius:16px;box-shadow:0 12px 36px #17243b12}
+    label{display:block;margin:18px 0 6px;font-weight:600}
+    input,select,button{box-sizing:border-box;width:100%;padding:12px;border:1px solid #b9c5d6;border-radius:8px;font:inherit}
+    button{margin-top:22px;background:#205bd5;color:white;border:0;font-weight:700;cursor:pointer}
+    [hidden]{display:none!important}.hint{color:#53647c;font-size:14px}
+    #status{margin-top:16px;padding:12px;border-radius:8px;background:#fff4df}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Sample registration</h1>
+  <p class="hint">A local synthetic form used to validate the F2R test runner.</p>
+  <form id="registration">
+    <label for="name">Full name</label>
+    <input id="name" name="name" autocomplete="off" required>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="off" required>
+    <label for="applicant">Applicant type</label>
+    <select id="applicant" name="applicant">
+      <option value="">Choose one</option>
+      <option value="student">Student</option>
+      <option value="professional">Professional</option>
+    </select>
+    <section id="student-extra" hidden>
+      <label for="institution">Institution name</label>
+      <input id="institution" name="institution">
+    </section>
+    <button type="submit">Submit registration</button>
+    <div id="status" role="status" aria-live="polite" hidden></div>
+  </form>
+</main>
+<script>
+  const applicant = document.querySelector('#applicant');
+  const extra = document.querySelector('#student-extra');
+  applicant.addEventListener('change', () => { extra.hidden = applicant.value !== 'student'; });
+  document.querySelector('#registration').addEventListener('submit', event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const status = document.querySelector('#status');
+    if (!form.reportValidity()) return;
+    status.hidden = false;
+    status.textContent = 'Registration received';
+  });
+</script>
+</body>
+</html>
