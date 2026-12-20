@@ -38,12 +38,12 @@ runButton.addEventListener("click", async () => {
 });
 
 const milestones = [
- ["Foundation & CI","done","Repository scaffold and automated smoke-test pipeline."],
- ["Local scan engine","done","Playwright exercises the bundled sample form."],
- ["Dashboard & reports","done","Dashboard, findings view and JSON/HTML exports."],
- ["Accessibility & evidence","next","Keyboard, focus, labels and screenshot evidence."],
- ["Secure URL scanning","next","Authorisation, SSRF protection and bounded requests."],
- ["AI diagnosis & history","next","Evidence-grounded explanations and regression history."]
+ ["Foundation & CI","done","Repository scaffold and GitHub Actions smoke-test workflow."],
+ ["Local scan engine","done","Playwright runs the bundled sample form and exercises core scenarios."],
+ ["Dashboard & reports","done","Dashboard, scan controls, findings view and JSON/HTML exports."],
+ ["Accessibility audit","working","Deterministic checks are integrated into the runner; dedicated fixtures and broader evidence tests remain."],
+ ["Secure URL scanning","next","Authorised target scope, SSRF/private-network checks, redirect validation and bounded requests."],
+ ["AI diagnosis & history","next","Evidence-grounded explanations, human review, persistent history and regression comparison."]
 ];
 function renderProgress(data) {
  const pct=data.percent;
@@ -56,6 +56,9 @@ function renderProgress(data) {
  document.querySelector("#ci-detail").textContent=ci ? `Run #${ci.run_number} · ${ci.name} · ${new Date(ci.updated_at).toLocaleString()}` : "Waiting for the first workflow run.";
  document.querySelector("#ci-link").href=ci?.html_url || "https://github.com/Hemanth-2425/formfailure-radar-v2/actions";
  document.querySelector("#refresh-label").textContent="Updated "+new Date(data.updatedAt).toLocaleTimeString();
+ const feed=document.querySelector("#activity-feed");
+ const activity=data.recentActivity || [];
+ feed.innerHTML=activity.length ? activity.map(item=>`<a class="activity-item" href="${esc(item.url)}" target="_blank" rel="noreferrer"><span class="activity-dot"></span><span class="activity-copy"><strong>${esc(item.message)}</strong><small>${esc(new Date(item.date).toLocaleString())} · ${esc(item.sha)}</small></span><span class="activity-open">View ↗</span></a>`).join("") : '<p class="muted">No recent commit activity returned by GitHub.</p>';
 }
 async function refreshProgress(){
  try {const r=await fetch("/api/progress");if(!r.ok)throw new Error("Progress endpoint unavailable");renderProgress(await r.json());}
