@@ -60,7 +60,7 @@ try {
     evidence.observations.conditionalField = {
       id: "institution",
       label: await page.locator('label[for="institution"]').innerText(),
-      required: await page.locator("#institution").isRequired()
+      required: await page.locator("#institution").evaluate(el => el.required)
     };
   } else {
     addFinding({
