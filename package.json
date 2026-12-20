@@ -1,13 +1,13 @@
 {
   "name": "f2r-formfailure-radar",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "F2R authorised form-quality testing MVP",
   "type": "module",
   "scripts": {
     "start": "node src/server.mjs",
     "install:browsers": "playwright install chromium",
-    "test": "node src/runner.mjs",
+    "test": "node --test tests/*.test.mjs && node src/runner.mjs",
     "test:headed": "node src/runner.mjs --headed"
   },
   "devDependencies": {
