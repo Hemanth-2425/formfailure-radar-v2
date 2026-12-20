@@ -15,7 +15,7 @@ export async function auditFormAccessibility(page) {
       const ariaLabel = element.getAttribute("aria-label")?.trim();
       if (ariaLabel) return ariaLabel;
       const labelledBy = element.getAttribute("aria-labelledby");
-      if (labelledBy) return labelledBy.split(/\\s+/)
+      if (labelledBy) return labelledBy.split(/\s+/)
         .map(id => document.getElementById(id)?.textContent?.trim() ?? "").join(" ").trim();
       if (element.labels?.length) return [...element.labels].map(label => label.textContent.trim()).join(" ").trim();
       if (element.tagName === "BUTTON") return element.textContent.trim();
@@ -43,7 +43,7 @@ export async function auditFormAccessibility(page) {
       ]) {
         const value = control.getAttribute(attribute);
         if (!value) continue;
-        for (const ref of value.trim().split(/\\s+/).filter(Boolean)) {
+        for (const ref of value.trim().split(/\s+/).filter(Boolean)) {
           if (!document.getElementById(ref)) issues.push({ id: issueId, severity, title,
             element: selector, evidence: attribute + ' references missing ID "' + ref + '".' });
         }
