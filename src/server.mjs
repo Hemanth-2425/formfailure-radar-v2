@@ -21,6 +21,13 @@ const server=createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,"http://localhost");
   if(req.method==="GET" && url.pathname==="/api/health") return send(res,200,JSON.stringify({ok:true,mode:"local-sample-only"}));
+  if(req.method==="GET" && url.pathname==="/api/progress"){
+   const response=await fetch("https://api.github.com/repos/Hemanth-2425/formfailure-radar-v2/actions/runs?per_page=1",{headers:{"Accept":"application/vnd.github+json","User-Agent":"F2R-progress-dashboard"}});
+   if(!response.ok) throw new Error("GitHub status request failed");
+   const payload=await response.json();
+   const run=payload.workflow_runs?.[0] ?? null;
+   return send(res,200,JSON.stringify({percent:50,stage:"Working MVP prototype",updatedAt:new Date().toISOString(),latestRun:run?{name:run.name,run_number:run.run_number,status:run.status,conclusion:run.conclusion,updated_at:run.updated_at,html_url:run.html_url}:null}));
+  }
   if(req.method==="POST" && url.pathname==="/api/scan"){
    if(scanInProgress) return send(res,409,JSON.stringify({error:"A scan is already running."}));
    scanInProgress=true;
@@ -44,4 +51,4 @@ const server=createServer(async(req,res)=>{
   return send(res,405,JSON.stringify({error:"Method not allowed"}));
  }catch(error){return send(res,404,JSON.stringify({error:"Resource not found"}));}
 });
-server.listen(port,"127.0.0.1",()=>console.log(`F2R local dashboard: http://127.0.0.1:${port}`));
+server.listen(port,"0.0.0.0",()=>console.log(`F2R local dashboard: http://127.0.0.1:${port}`));
