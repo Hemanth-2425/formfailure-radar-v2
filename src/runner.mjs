@@ -1,4 +1,5 @@
 import { chromium } from "playwright";
+import { auditFormAccessibility } from "./a11y-audit.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -41,6 +42,12 @@ try {
 
   await page.goto(target, { waitUntil: "domcontentloaded" });
   evidence.observations.title = await page.title();
+  const accessibilityAudit = await auditFormAccessibility(page);
+  evidence.observations.accessibilityAudit = accessibilityAudit;
+  for (const issue of accessibilityAudit.issues) {
+    addFinding({ id: issue.id, severity: issue.severity, title: issue.title,
+      observed: issue.element + ": " + issue.evidence, steps: ["Open the sample form", "Inspect the reported element"] });
+  }
   evidence.observations.initialFields = await page.locator("input, select, textarea, button").evaluateAll(nodes =>
     nodes.map(node => ({
       tag: node.tagName.toLowerCase(),
