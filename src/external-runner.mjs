@@ -29,10 +29,11 @@ export async function scanAuthorisedPage({
     throw new Error("An explicit authorised host allowlist is required.");
   }
   const target = new URL(String(url));
+  if (!["http:", "https:"].includes(target.protocol)) throw new Error("Only HTTP and HTTPS targets are allowed.");
+  if (target.username || target.password) throw new Error("URLs containing credentials are not allowed.");
   const hostname = target.hostname.replace(/^\[|\]$/g, "").toLowerCase().replace(/\.$/, "");
   const scope = new Set(allowedHosts.map(host => String(host).toLowerCase().replace(/\.$/, "")));
   if (!scope.has(hostname)) throw new Error("The target hostname must be included in the exact authorised host allowlist.");
-  if (!["http:", "https:"].includes(target.protocol)) throw new Error("Only HTTP and HTTPS targets are allowed.");
   if (target.username || target.password) throw new Error("URLs containing credentials are not allowed.");
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000) {
     throw new Error("timeoutMs must be between 1000 and 30000.");
