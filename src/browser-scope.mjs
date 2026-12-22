@@ -19,7 +19,6 @@ function browserResponseHeaders(headers = {}) {
  * Attach a deny-by-default route handler to a Playwright browser context.
  * Only GET requests to explicitly authorised exact hostnames are fetched.
  * Cookies, Authorization and other browser credentials are never forwarded.
- * Service workers must be disabled on context creation by the caller.
  */
 export async function attachScopedBrowserRoutes(context, {
   allowedHosts,
@@ -82,5 +81,21 @@ export async function attachScopedBrowserRoutes(context, {
       code: 1008,
       reason: "WebSocket connections are disabled during authorised scans."
     }));
+  }
+}
+
+/**
+ * Create a context with service workers disabled and all HTTP requests routed
+ * through the strict scoped fetch layer. This is still not an OS-level network
+ * sandbox; do not run untrusted browser content on a privileged host.
+ */
+export async function createScopedBrowserContext(browser, options = {}) {
+  const context = await browser.newContext({ serviceWorkers: "block" });
+  try {
+    await attachScopedBrowserRoutes(context, options);
+    return context;
+  } catch (error) {
+    await context.close();
+    throw error;
   }
 }
