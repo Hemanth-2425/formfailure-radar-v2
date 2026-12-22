@@ -186,3 +186,18 @@ test("fails closed if WebSocket route blocking is unavailable", async () => {
     allowedHosts: ["forms.example"]
   }), /cannot enforce WebSocket blocking/);
 });
+
+test("redacts query strings from blocked-request evidence", async () => {
+  const context = fakeContext();
+  const blocked = [];
+  await attachScopedBrowserRoutes(context, {
+    allowedHosts: ["forms.example"],
+    onBlocked: item => blocked.push(item)
+  });
+  const route = fakeRoute(fakeRequest({
+    url: "https://outside.example/path?access_token=do-not-store"
+  }));
+  await context.handler(route);
+  assert.equal(blocked[0].url, "https://outside.example/path");
+  assert.equal(JSON.stringify(blocked).includes("do-not-store"), false);
+});
