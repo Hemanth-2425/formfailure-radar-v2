@@ -20,7 +20,7 @@ The repository includes:
 - A DNS-aware URL policy preflight with tests
 - A bounded HTTP GET primitive that pins each request to a validated address, requires an exact host allowlist, revalidates redirects and caps redirect count, timeout and response bytes
 
-**Important integration limitation:** The repository now also includes an explicitly authorised, read-only external page scanner module. It explores a bounded number of select-driven dynamic UI states without submitting forms and re-audits accessibility after each state. It requires an explicit authorisation flag and exact hostname allowlist, creates a Playwright context with service workers disabled, routes HTTP GET requests through the DNS-pinned fetch layer, blocks non-GET and out-of-scope requests, strips browser credentials, and closes WebSockets. The module is covered by tests but is not yet wired into a user-facing dashboard workflow or deployed as an external scanning feature. It is not an OS-level network sandbox. The current production runner still scans only the bundled local sample form.
+**Important integration limitation:** The repository now also includes an explicitly authorised, read-only external page scanner module. It can optionally explore up to eight non-empty options across single-select controls, records visible control changes and re-audits accessibility after each state. This interaction is off by default and requires explicit opt-in; forms are never directly submitted. It requires an explicit authorisation flag and exact hostname allowlist, creates a Playwright context with service workers disabled, routes HTTP GET requests through the DNS-pinned fetch layer, blocks non-GET and out-of-scope requests, strips browser credentials, and closes WebSockets. The module is covered by tests but is not yet wired into a user-facing dashboard workflow or deployed as an external scanning feature. It is not an OS-level network sandbox. The current production runner still scans only the bundled local sample form.
 
 The accessibility checks are an initial deterministic subset, not a complete WCAG conformance audit. Evidence currently consists of structured observations, bounded select-state traces, check results, findings and reproduction steps; screenshot capture and full interaction traces are not implemented. AI explanations are optional hypotheses requiring human review. Scan history and regression comparison are implemented using local filesystem storage.
 
@@ -72,7 +72,7 @@ The PASS/REVIEW/FAIL statuses describe only these bundled sample scenarios. A PA
 - [x] DNS-aware URL policy preflight tests
 - [x] Bounded DNS-pinned HTTP GET primitive and redirect/scope tests
 - [x] Playwright context helper for scoped HTTP routing, non-GET blocking, credential stripping, WebSocket blocking and disabled service workers
-- [x] Read-only external page scanner module with explicit authorisation, exact host scope and bounded select-driven state exploration (not yet exposed in the dashboard)
+- [x] Read-only external page scanner module with explicit authorisation, exact host scope and opt-in bounded select-driven state exploration (not yet exposed in the dashboard)
 - [ ] Wire the scanner into a user-facing workflow with consent UX, strict target scope and deployment-level network isolation
 - [ ] Authorised external URL scanning with explicit ownership/permission confirmation and strict target scope
 - [ ] Screenshot evidence and reproducible interaction traces
