@@ -10,6 +10,7 @@ const root=resolve(fileURLToPath(new URL("../",import.meta.url)));
 const webRoot=resolve(root,"web");
 const artifacts=resolve(root,"artifacts");
 const port=Number(process.env.PORT || 4173);
+const host=process.env.HOST || "127.0.0.1";
 let scanInProgress=false;
 const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8"};
 function send(res,status,body,type="application/json; charset=utf-8"){res.writeHead(status,{"content-type":type,"x-content-type-options":"nosniff","cache-control":"no-store"});res.end(body);}
@@ -70,4 +71,4 @@ const server=createServer(async(req,res)=>{
   return send(res,405,JSON.stringify({error:"Method not allowed"}));
  }catch(error){return send(res,404,JSON.stringify({error:"Resource not found"}));}
 });
-server.listen(port,"0.0.0.0",()=>console.log(`F2R local dashboard: http://127.0.0.1:${port}`));
+server.listen(port,host,()=>console.log(`F2R dashboard: http://${host}:${port}`));
