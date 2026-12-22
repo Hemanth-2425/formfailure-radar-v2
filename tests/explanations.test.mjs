@@ -40,7 +40,7 @@ test("sends only redacted finding evidence and marks generated output for human 
       id: "JS-001",
       severity: "high",
       title: "Script failed",
-      observed: "Contact test@example.com. Error at https://forms.example/path?token=secret"
+      observed: "Contact test@example.com. Error at https://forms.example/path?token=secret. Bearer sk-proj-12345678901234567890. JWT eyJ1234567890.abcdefghijk.klmnopqrst"
     }]
   }, {
     apiKey: "test-key",
@@ -68,6 +68,8 @@ test("sends only redacted finding evidence and marks generated output for human 
   assert.equal(request.options.headers.authorization, "Bearer test-key");
   assert.equal(request.body.input.includes("test@example.com"), false);
   assert.equal(request.body.input.includes("token=secret"), false);
+  assert.equal(request.body.input.includes("sk-proj-12345678901234567890"), false);
+  assert.equal(request.body.input.includes("eyJ1234567890.abcdefghijk.klmnopqrst"), false);
   assert.equal(result.status, "needs-human-review");
   assert.equal(result.explanations[0].humanReviewRequired, true);
   assert.equal(result.explanations[0].classification, "AI hypothesis — not a verified fact");
