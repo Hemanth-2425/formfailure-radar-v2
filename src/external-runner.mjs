@@ -3,6 +3,7 @@ import { createScopedBrowserContext } from "./browser-scope.mjs";
 
 function safeTargetLabel(input) {
   const url = new URL(input);
+  if (url.protocol === "about:") return "about:blank";
   return url.origin + url.pathname;
 }
 
