@@ -2,6 +2,7 @@ import { chromium } from "playwright";
 import { auditFormAccessibility } from "./a11y-audit.mjs";
 import { buildChecks } from "./checks.mjs";
 import { renderHtmlReport } from "./html-report.mjs";
+import { saveScan } from "./history.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -138,6 +139,9 @@ try {
     low: findings.filter(item => item.severity === "low").length
   };
   evidence.finishedAt = new Date().toISOString();
+
+  const saved = await saveScan(evidence, { historyDir: resolve(outDir, "history") });
+  Object.assign(evidence, saved);
 
   await mkdir(outDir, { recursive: true });
   await writeFile(resolve(outDir, "f2r-report.json"), JSON.stringify(evidence, null, 2));
