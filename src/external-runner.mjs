@@ -7,6 +7,72 @@ function safeTargetLabel(input) {
   return url.origin + url.pathname;
 }
 
+async function visibleControlSnapshot(page) {
+  return page.locator("input, select, textarea, button").evaluateAll(nodes =>
+    nodes.filter(node => node.getClientRects().length > 0).map((node, index) => ({
+      id: node.id || null,
+      tag: node.tagName.toLowerCase(),
+      index
+    }))
+  );
+}
+
+async function exploreSelectStates(page, maxStates = 8) {
+  const trace = [];
+  const count = await page.locator("select").count();
+  let remaining = maxStates;
+  for (let index = 0; index < count && remaining > 0; index += 1) {
+    const select = page.locator("select").nth(index);
+    if (!await select.isVisible().catch(() => false)) continue;
+    const details = await select.evaluate(element => ({
+      id: element.id || null,
+      name: element.getAttribute("name"),
+      multiple: element.multiple,
+      initialValue: element.value,
+      options: [...element.options].map((option, optionIndex) => ({
+        index: optionIndex,
+        value: option.value,
+        disabled: option.disabled
+      }))
+    }));
+    if (details.multiple) continue;
+
+    for (const option of details.options) {
+      if (remaining <= 0) break;
+      if (option.disabled || !option.value || option.value === details.initialValue) continue;
+      remaining -= 1;
+      try {
+        await select.selectOption(option.value, { timeout: 3000 });
+        await page.waitForTimeout(150);
+        const [visibleControls, audit] = await Promise.all([
+          visibleControlSnapshot(page),
+          auditFormAccessibility(page)
+        ]);
+        trace.push({
+          controlId: details.id,
+          controlName: details.name,
+          selectedOptionIndex: option.index,
+          visibleControls,
+          accessibilityIssueIds: audit.issues.map(issue => issue.id)
+        });
+      } catch {
+        trace.push({
+          controlId: details.id,
+          controlName: details.name,
+          selectedOptionIndex: option.index,
+          interactionStatus: "blocked-or-failed"
+        });
+      } finally {
+        if (details.initialValue !== null) {
+          await select.selectOption(details.initialValue, { timeout: 2000 }).catch(() => {});
+          await page.waitForTimeout(50).catch(() => {});
+        }
+      }
+    }
+  }
+  return trace;
+}
+
 /**
  * Run a read-only, explicitly authorised browser inspection. This performs
  * GET navigation/resource requests only; all POST/PUT/PATCH/DELETE requests
@@ -114,6 +180,7 @@ export async function scanAuthorisedPage({
         label: node.labels?.[0]?.innerText?.trim() ?? node.getAttribute("aria-label") ?? null
       }))
     );
+    report.observations.dynamicStateTrace = await exploreSelectStates(page, 8);
     report.observations.accessibilityAudit = await auditFormAccessibility(page);
     for (const issue of report.observations.accessibilityAudit.issues) {
       findings.push({
@@ -127,6 +194,7 @@ export async function scanAuthorisedPage({
     report.summary = {
       forms: report.observations.forms.length,
       controls: report.observations.controls.length,
+      dynamicStatesTested: report.observations.dynamicStateTrace.length,
       accessibilityIssues: report.observations.accessibilityAudit.issueCount,
       browserFindings: findings.length,
       blockedRequests: blockedRequests.length
