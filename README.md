@@ -12,12 +12,14 @@ The repository includes:
 - Conditional-field discovery and synthetic form interactions
 - Native invalid-email validation checks
 - Browser page-error, console-error and failed-request capture
-- Initial deterministic accessibility checks for document language, duplicate IDs, accessible names, ARIA references, heading-level jumps and visible negative tabindex
+- Initial and post-interaction deterministic accessibility checks for document language, duplicate IDs, accessible names, ARIA references, heading-level jumps and visible negative tabindex
 - Evidence-derived dashboard check statuses (PASS, REVIEW or FAIL)
 - JSON and HTML report exports
 - GitHub Actions smoke-test workflow
 
 **Scope limitations:** The runner currently scans only the bundled local sample form. It does not accept arbitrary website URLs or crawl external pages. The accessibility checks are an initial deterministic subset, not a complete WCAG conformance audit. Evidence currently consists of structured observations, check results, findings and reproduction steps; screenshot capture and full interaction traces are not implemented. AI-generated root-cause explanations and scan history/regression comparisons are not implemented.
+
+The `src/url-policy.mjs` module is a DNS-aware URL policy preflight with unit tests. It is not connected to the browser runner, does not pin the browser's network connections to validated IPs, and must not be treated as a complete SSRF boundary or as permission to enable external scanning.
 
 ## Run locally
 
@@ -44,8 +46,8 @@ Reports are written to `artifacts/f2r-report.json` and `artifacts/f2r-report.htm
 
 1. Open the bundled sample registration form in Chromium.
 2. Record the initial title, fields and deterministic accessibility observations.
-3. Select Student and verify that the conditional institution field appears.
-4. submit an invalid synthetic email and verify native browser rejection.
+3. Select Student, verify that the conditional institution field appears, and audit accessibility again in the changed UI state.
+4. Submit an invalid synthetic email and verify native browser rejection.
 5. Complete a valid synthetic path and verify the confirmation message.
 6. Convert collected observations into stable check results and render them in the dashboard.
 7. Export the JSON or HTML evidence report.
@@ -58,9 +60,11 @@ The PASS/REVIEW/FAIL statuses describe only these bundled sample scenarios. A PA
 - [x] Dashboard and report downloads
 - [x] Conditional field and native validation checks
 - [x] Initial deterministic accessibility checks (limited subset; not a full WCAG audit)
+- [x] Re-audit accessibility after the sample's conditional field is revealed
 - [x] Evidence-derived dashboard check states
+- [x] DNS-aware URL policy preflight tests (not connected to external scanning)
 - [ ] Screenshot evidence and reproducible interaction traces
-- [ ] Authorised external URL scanning with SSRF protections and strict scope controls
+- [ ] Authorised external URL scanning with connection-pinned DNS, SSRF protections and strict scope controls
 - [ ] AI-assisted evidence summaries, clearly separated from verified facts
 - [ ] Scan history and regression comparisons
 - [ ] End-to-end tests for dashboard workflows and deployment
@@ -76,7 +80,7 @@ The PASS/REVIEW/FAIL statuses describe only these bundled sample scenarios. A PA
 - Keep AI-generated explanations labelled as hypotheses if and when that capability is introduced; require human review before acting on recommendations.
 - Keep test runs bounded and respect the target service.
 
-External URL scanning is intentionally not enabled. Before it can be introduced, the implementation must enforce explicit target scope, resolve and block loopback/private/link-local/reserved destinations, revalidate DNS at connection time, validate every redirect destination, restrict protocols and ports, cap requests/timeouts/response sizes, and include adversarial tests. Documentation alone is not a security control.
+External URL scanning is intentionally not enabled. Before it can be introduced, the implementation must enforce explicit target scope, resolve and block loopback/private/link-local/reserved destinations, pin outbound connections to validated IPs to prevent DNS rebinding, validate every redirect destination, restrict protocols and ports, cap requests/timeouts/response sizes, and include adversarial tests. Documentation or preflight validation alone is not a security control.
 
 ## Evaluation approach
 
