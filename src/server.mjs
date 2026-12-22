@@ -3,6 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
+import { compareLatestScans, getScan, listScans } from "./history.mjs";
 
 const root=resolve(fileURLToPath(new URL("../",import.meta.url)));
 const webRoot=resolve(root,"web");
@@ -21,6 +22,18 @@ const server=createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,"http://localhost");
   if(req.method==="GET" && url.pathname==="/api/health") return send(res,200,JSON.stringify({ok:true,mode:"local-sample-only"}));
+  if(req.method==="GET" && url.pathname==="/api/history") {
+   return send(res,200,JSON.stringify(await listScans({historyDir:resolve(artifacts,"history")})));
+  }
+  if(req.method==="GET" && url.pathname==="/api/history/compare") {
+   const comparison=await compareLatestScans({historyDir:resolve(artifacts,"history")});
+   return send(res,200,JSON.stringify(comparison));
+  }
+  if(req.method==="GET" && url.pathname.startsWith("/api/history/")) {
+   const scanId=url.pathname.slice("/api/history/".length);
+   const record=await getScan(scanId,{historyDir:resolve(artifacts,"history")});
+   return record ? send(res,200,JSON.stringify(record)) : send(res,404,JSON.stringify({error:"Scan not found"}));
+  }
   if(req.method==="POST" && url.pathname==="/api/scan"){
    if(scanInProgress) return send(res,409,JSON.stringify({error:"A scan is already running."}));
    scanInProgress=true;
