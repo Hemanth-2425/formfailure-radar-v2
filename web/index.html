@@ -31,7 +31,13 @@
 <section class="panel" id="results">
 <div class="panel-head"><div><div class="eyebrow">02 / LATEST RESULTS</div><h2>Scan report</h2></div><div class="actions"><a id="json-link" class="secondary disabled" href="#">JSON</a><a id="html-link" class="secondary disabled" href="#">HTML</a></div></div>
 <div id="empty" class="empty"><div class="empty-icon">▤</div><strong>No scan run yet</strong><p>Run the sample scan to see checks and evidence here.</p></div>
-<div id="report" hidden><div class="report-summary" id="summary"></div><div class="table-wrap"><table><thead><tr><th>CHECK / FINDING</th><th>RESULT</th><th>DETAIL</th></tr></thead><tbody id="finding-rows"></tbody></table></div><h3>Observed evidence</h3><pre id="evidence"></pre></div>
+<div id="report" hidden><div class="report-summary" id="summary"></div><div class="table-wrap"><table><thead><tr><th>CHECK / FINDING</th><th>RESULT</th><th>DETAIL</th></tr></thead><tbody id="finding-rows"></tbody></table></div><h3>Observed evidence</h3><pre id="evidence"></pre>
+<div class="ai-panel"><div class="panel-head"><div><div class="eyebrow">AI-ASSISTED REVIEW</div><h3>Evidence-backed explanations</h3></div><span class="tag">HUMAN REVIEW REQUIRED</span></div>
+<p class="help">AI output is a hypothesis, not a verified root cause. It must quote the scan evidence and be checked by an engineer.</p>
+<button id="explain-findings" class="secondary" disabled>Generate AI explanations</button>
+<div id="explanation-status" class="progress" aria-live="polite"></div>
+<div id="explanations"></div>
+</div></div>
 </section>
 <section class="panel" id="history">
 <div class="panel-head"><div><div class="eyebrow">03 / SCAN HISTORY</div><h2>Run history & regression view</h2></div><button id="refresh-history" class="secondary refresh-button">↻ Refresh</button></div>
