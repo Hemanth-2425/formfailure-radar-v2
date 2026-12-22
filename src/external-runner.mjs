@@ -214,12 +214,15 @@ export async function scanAuthorisedPage({
       });
     }
     report.finishedAt = now();
+    const dynamicAccessibilityIssues = report.observations.dynamicStateTrace
+      .reduce((total, state) => total + (state.accessibilityIssues?.length ?? 0), 0);
     report.summary = {
       forms: report.observations.forms.length,
       controls: report.observations.controls.length,
       dynamicStatesTested: report.observations.dynamicStateTrace.length,
-      accessibilityIssues: report.observations.accessibilityAudit.issueCount,
-      browserFindings: findings.length,
+      accessibilityIssues: report.observations.accessibilityAudit.issueCount + dynamicAccessibilityIssues,
+      dynamicAccessibilityIssues,
+      findings: findings.length,
       blockedRequests: blockedRequests.length
     };
     return report;
