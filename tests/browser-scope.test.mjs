@@ -122,7 +122,11 @@ test("creates contexts with service workers disabled before installing network r
 });
 
 test("closes the context if route installation fails", async () => {
-  const context = { async close() { this.closed = true; }, async route() { throw new Error("route install failed"); } };
+  const context = {
+    async close() { this.closed = true; },
+    async route() { throw new Error("route install failed"); },
+    async routeWebSocket() {}
+  };
   const browser = { async newContext() { return context; } };
   await assert.rejects(createScopedBrowserContext(browser, { allowedHosts: ["forms.example"] }), /route install failed/);
   assert.equal(context.closed, true);
