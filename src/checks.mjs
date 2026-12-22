@@ -42,16 +42,24 @@ export function buildChecks(observations, findings = []) {
       : "No page errors, console errors or failed requests were observed."
   });
 
-  const accessibilityIssues = observations.accessibilityAudit?.issues ?? [];
-  checks.push({
-    id: "A11Y-OBS-001",
-    name: "Initial accessibility checks",
-    status: accessibilityIssues.length ? "REVIEW" : "PASS",
-    passed: accessibilityIssues.length === 0,
-    detail: accessibilityIssues.length
-      ? `${accessibilityIssues.length} deterministic accessibility issue(s) were observed.`
-      : "No issues were reported by the currently implemented deterministic checks."
-  });
+  for (const [id, name, key] of [
+    ["A11Y-INITIAL-001", "Initial accessibility checks", "accessibilityAudit"],
+    ["A11Y-DYNAMIC-001", "Post-interaction accessibility checks", "postInteractionAccessibilityAudit"]
+  ]) {
+    const audit = observations[key];
+    const issues = audit?.issues ?? [];
+    checks.push({
+      id,
+      name,
+      status: !audit ? "REVIEW" : issues.length ? "REVIEW" : "PASS",
+      passed: Boolean(audit) && issues.length === 0,
+      detail: !audit
+        ? "This accessibility state was not audited."
+        : issues.length
+          ? `${issues.length} deterministic accessibility issue(s) were observed.`
+          : "No issues were reported by the currently implemented deterministic checks."
+    });
+  }
 
   return checks;
 }
