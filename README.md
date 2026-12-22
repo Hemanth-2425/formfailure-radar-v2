@@ -34,7 +34,7 @@ npm run install:browsers
 npm start
 ```
 
-Open `http://127.0.0.1:4173` and choose **Run sample scan**.
+Open `http://127.0.0.1:4173` and choose **Run sample scan**. The server binds to loopback by default. For a container deployment, set `HOST=0.0.0.0` only behind an authenticated reverse proxy and appropriate request/rate limits; do not expose the prototype dashboard or AI endpoint directly to the public internet.
 
 To run the browser checks and unit tests directly:
 
