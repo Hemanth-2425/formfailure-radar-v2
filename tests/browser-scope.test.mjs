@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { attachScopedBrowserRoutes } from "../src/browser-scope.mjs";
+import { attachScopedBrowserRoutes, createScopedBrowserContext } from "../src/browser-scope.mjs";
 
 function fakeRequest({ url, method = "GET", headers = {} }) {
   return { url: () => url, method: () => method, headers: () => headers };
@@ -21,7 +21,8 @@ function fakeContext() {
     handler: null,
     wsHandler: null,
     async route(pattern, handler) { this.pattern = pattern; this.handler = handler; },
-    async routeWebSocket(pattern, handler) { this.wsPattern = pattern; this.wsHandler = handler; }
+    async routeWebSocket(pattern, handler) { this.wsPattern = pattern; this.wsHandler = handler; },
+    async close() { this.closed = true; }
   };
 }
 
@@ -102,4 +103,27 @@ test("blocks a request when the pinned fetcher rejects it", async () => {
 
 test("requires an explicit authorised host allowlist", async () => {
   await assert.rejects(attachScopedBrowserRoutes(fakeContext()), /explicit authorised host allowlist/);
+});
+
+test("creates contexts with service workers disabled before installing network routes", async () => {
+  const context = fakeContext();
+  let contextOptions;
+  const browser = {
+    async newContext(options) { contextOptions = options; return context; }
+  };
+  const result = await createScopedBrowserContext(browser, {
+    allowedHosts: ["forms.example"],
+    fetchImpl: async () => ({ status: 200, headers: {}, body: Buffer.alloc(0) })
+  });
+  assert.equal(result, context);
+  assert.deepEqual(contextOptions, { serviceWorkers: "block" });
+  assert.equal(typeof context.handler, "function");
+  assert.equal(typeof context.wsHandler, "function");
+});
+
+test("closes the context if route installation fails", async () => {
+  const context = { async close() { this.closed = true; }, async route() { throw new Error("route install failed"); } };
+  const browser = { async newContext() { return context; } };
+  await assert.rejects(createScopedBrowserContext(browser, { allowedHosts: ["forms.example"] }), /route install failed/);
+  assert.equal(context.closed, true);
 });
