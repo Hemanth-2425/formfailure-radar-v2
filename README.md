@@ -15,6 +15,7 @@ The repository includes:
 - Initial and post-interaction deterministic accessibility checks for document language, duplicate IDs, accessible names, ARIA references, heading-level jumps and visible negative tabindex
 - Evidence-derived dashboard check statuses (PASS, REVIEW or FAIL)
 - JSON and HTML report exports
+- Persistent local scan history with read-only history/detail endpoints and latest-run regression comparison
 - A DNS-aware URL policy preflight with tests
 - A bounded HTTP GET primitive that pins each request to a validated address, requires an exact host allowlist, revalidates redirects and caps redirect count, timeout and response bytes
 
@@ -41,7 +42,9 @@ npm test
 npm run test:headed
 ```
 
-Reports are written to `artifacts/f2r-report.json` and `artifacts/f2r-report.html`.
+Reports are written to `artifacts/f2r-report.json` and `artifacts/f2r-report.html`. Each completed sample run is also stored as an immutable JSON record under `artifacts/history/`.
+
+Read-only history endpoints are available at `GET /api/history`, `GET /api/history/:scanId`, and `GET /api/history/compare`. The dashboard shows recent runs and a comparison of the two newest saved scans.
 
 ## Current sample workflow
 
@@ -70,8 +73,8 @@ The PASS/REVIEW/FAIL statuses describe only these bundled sample scenarios. A PA
 - [ ] Wire the scanner into a user-facing workflow with consent UX, strict target scope and deployment-level network isolation
 - [ ] Authorised external URL scanning with explicit ownership/permission confirmation and strict target scope
 - [ ] Screenshot evidence and reproducible interaction traces
+- [x] Persistent scan history and check/finding regression comparison (local filesystem storage; no multi-user database)
 - [ ] AI-assisted evidence summaries, clearly separated from verified facts
-- [ ] Scan history and regression comparisons
 - [ ] End-to-end tests for dashboard workflows and deployment
 
 ## Safety and privacy
