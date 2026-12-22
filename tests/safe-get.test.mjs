@@ -7,7 +7,7 @@ async function withServer(handler, run) {
   const server = http.createServer(handler);
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const port = server.address().port;
-  try { await run(`http://audit.example:${port}/start`, port); }
+  try { await run(`http://audit.example:${port}/start`); }
   finally { await new Promise(resolve => server.close(resolve)); }
 }
 
@@ -24,7 +24,7 @@ test("pins the socket lookup to the address returned by validation", async () =>
   await withServer((req, res) => {
     res.writeHead(200, { "content-type": "text/html" });
     res.end("<h1>fixture</h1>");
-  }, async (url, port) => {
+  }, async url => {
     let called = false;
     const requestImpl = (target, options, callback) => {
       assert.equal(target.hostname, "audit.example");
@@ -34,7 +34,7 @@ test("pins the socket lookup to the address returned by validation", async () =>
         called = true;
         originalLookup(hostname, lookupOptions, done);
       };
-      return http.request({ ...target, port }, options, callback);
+      return http.request(target, options, callback);
     };
     const result = await safeGet(url, {
       allowedHosts: ["audit.example"],
