@@ -18,7 +18,7 @@ The repository includes:
 - A DNS-aware URL policy preflight with tests
 - A bounded HTTP GET primitive that pins each request to a validated address, requires an exact host allowlist, revalidates redirects and caps redirect count, timeout and response bytes
 
-**Important integration limitation:** The repository now also includes a Playwright context helper that disables service workers and routes HTTP requests through the scoped fetch layer, blocks non-GET and out-of-scope requests, strips browser credentials, and closes WebSockets. This helper is not yet wired into a user-facing external scan workflow or the dashboard, and it is not an OS-level network sandbox. External URL scanning remains disabled. The current production runner still scans only the bundled local sample form.
+**Important integration limitation:** The repository now also includes an explicitly authorised, read-only external page scanner module. It requires an explicit authorisation flag and exact hostname allowlist, creates a Playwright context with service workers disabled, routes HTTP GET requests through the DNS-pinned fetch layer, blocks non-GET and out-of-scope requests, strips browser credentials, and closes WebSockets. The module is covered by tests but is not yet wired into a user-facing dashboard workflow or deployed as an external scanning feature. It is not an OS-level network sandbox. The current production runner still scans only the bundled local sample form.
 
 The accessibility checks are an initial deterministic subset, not a complete WCAG conformance audit. Evidence currently consists of structured observations, check results, findings and reproduction steps; screenshot capture and full interaction traces are not implemented. AI-generated root-cause explanations and scan history/regression comparisons are not implemented.
 
@@ -66,7 +66,8 @@ The PASS/REVIEW/FAIL statuses describe only these bundled sample scenarios. A PA
 - [x] DNS-aware URL policy preflight tests
 - [x] Bounded DNS-pinned HTTP GET primitive and redirect/scope tests
 - [x] Playwright context helper for scoped HTTP routing, non-GET blocking, credential stripping, WebSocket blocking and disabled service workers
-- [ ] Wire the scoped browser context into an authorised external-scan workflow with explicit consent, strict target scope and deployment-level network isolation
+- [x] Read-only external page scanner module with explicit authorisation and exact host scope (not yet exposed in the dashboard)
+- [ ] Wire the scanner into a user-facing workflow with consent UX, strict target scope and deployment-level network isolation
 - [ ] Authorised external URL scanning with explicit ownership/permission confirmation and strict target scope
 - [ ] Screenshot evidence and reproducible interaction traces
 - [ ] AI-assisted evidence summaries, clearly separated from verified facts
@@ -84,7 +85,7 @@ The PASS/REVIEW/FAIL statuses describe only these bundled sample scenarios. A PA
 - Keep AI-generated explanations labelled as hypotheses if and when that capability is introduced; require human review before acting on recommendations.
 - Keep test runs bounded and respect the target service.
 
-The scoped browser helper routes ordinary HTTP requests through the pinned fetch layer, rejects non-GET requests, blocks WebSockets and disables service workers. This is useful defence in depth, but it is not a complete browser or OS network isolation boundary: browser features and implementation mistakes must not be assumed contained by Playwright routing alone. Before external scanning is enabled, the integration needs explicit operator authorisation, exact host scope, adversarial end-to-end tests, and deployment-level egress restrictions that deny private, loopback, link-local and metadata networks. Keep the external scan feature disabled until those controls are verified.
+The scoped browser helper and read-only scanner route ordinary HTTP GET requests through the pinned fetch layer, reject non-GET requests, block WebSockets and disable service workers. This is useful defence in depth, but it is not a complete browser or OS network isolation boundary: browser features and implementation mistakes must not be assumed contained by Playwright routing alone. Before external scanning is exposed to users, the integration needs consent UX, adversarial end-to-end tests, and deployment-level egress restrictions that deny private, loopback, link-local and metadata networks. Keep the external scan feature disabled until those controls are verified.
 
 ## Evaluation approach
 
