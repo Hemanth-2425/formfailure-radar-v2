@@ -115,3 +115,28 @@ test("rejects unbounded timeout and response size settings", async () => {
   await assert.rejects(safeGet("http://audit.example", { ...opts, timeoutMs: 1 }), /timeoutMs/);
   await assert.rejects(safeGet("http://audit.example", { ...opts, maxBytes: 100 }), /maxBytes/);
 });
+
+test("rejects redirect targets using non-HTTP protocols in single-hop mode", async () => {
+  await withServer((req, res) => {
+    res.writeHead(302, { location: "file:///etc/passwd" });
+    res.end();
+  }, async url => {
+    await assert.rejects(safeGet(url, {
+      allowedHosts: ["audit.example"],
+      followRedirects: false,
+      validate: validateLocalFixture
+    }), /disallowed protocol/);
+  });
+});
+
+test("rejects compressed responses rather than passing undecoded bytes to Chromium", async () => {
+  await withServer((req, res) => {
+    res.writeHead(200, { "content-type": "text/html", "content-encoding": "gzip" });
+    res.end("not actually compressed");
+  }, async url => {
+    await assert.rejects(safeGet(url, {
+      allowedHosts: ["audit.example"],
+      validate: validateLocalFixture
+    }), /Compressed target responses/);
+  });
+});
