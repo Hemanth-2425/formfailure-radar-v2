@@ -102,6 +102,7 @@ test("explores a conditional select state without submitting the form", async ()
       url: "https://forms.example/application",
       allowedHosts: ["forms.example"],
       authorised: true,
+      exploreDynamicStates: true,
       fetchImpl: async () => ({
         status: 200,
         headers: { "content-type": "text/html; charset=utf-8" },
