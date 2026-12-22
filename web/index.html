@@ -33,6 +33,13 @@
 <div id="empty" class="empty"><div class="empty-icon">▤</div><strong>No scan run yet</strong><p>Run the sample scan to see checks and evidence here.</p></div>
 <div id="report" hidden><div class="report-summary" id="summary"></div><div class="table-wrap"><table><thead><tr><th>CHECK / FINDING</th><th>RESULT</th><th>DETAIL</th></tr></thead><tbody id="finding-rows"></tbody></table></div><h3>Observed evidence</h3><pre id="evidence"></pre></div>
 </section>
+<section class="panel" id="history">
+<div class="panel-head"><div><div class="eyebrow">03 / SCAN HISTORY</div><h2>Run history & regression view</h2></div><button id="refresh-history" class="secondary refresh-button">↻ Refresh</button></div>
+<div id="history-status" class="help" aria-live="polite">Loading saved scans…</div>
+<div id="history-empty" class="empty" hidden><strong>No saved scans yet</strong><p>Completed sample scans will appear here.</p></div>
+<div class="table-wrap"><table><thead><tr><th>SCAN</th><th>TARGET</th><th>FINDINGS</th><th>REPORT</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+<h3>Latest regression comparison</h3><pre id="history-comparison">Run at least two scans to compare changes.</pre>
+</section>
 <footer>F2R · Prototype build · Only test systems you are authorised to assess.</footer>
 </main>
 </div><script type="module" src="/app.js"></script>
