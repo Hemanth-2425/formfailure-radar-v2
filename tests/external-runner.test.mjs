@@ -46,6 +46,8 @@ test("loads and inspects an authorised page through the scoped browser fetch lay
     assert.equal(report.observations.forms.length, 1);
     assert.equal(report.observations.controls.length, 2);
     assert.equal(report.observations.accessibilityAudit.issueCount, 0);
+    assert.ok(report.observations.dynamicStateTrace[0].accessibilityIssueIds.includes("A11Y-NAME-001"));
+    assert.ok(report.findings.some(item => item.id === "A11Y-NAME-001" && item.observed.includes("option index 1")));
     assert.equal(report.startedAt, "start");
     assert.equal(report.finishedAt, "finish");
   } finally {
@@ -88,7 +90,7 @@ test("explores a conditional select state without submitting the form", async ()
     <h1>Application</h1>
     <label for="applicant">Applicant type</label>
     <select id="applicant"><option value="person">Person</option><option value="student">Student</option></select>
-    <div id="school" hidden><label for="institution">Institution</label><input id="institution" required></div>
+    <div id="school" hidden><input id="institution" required></div>
     <form><button type="submit">Submit</button></form>
     <script>
       document.querySelector("#applicant").addEventListener("change", event => {
