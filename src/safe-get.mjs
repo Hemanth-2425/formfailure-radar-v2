@@ -4,6 +4,7 @@ import { isIP } from "node:net";
 import { validateTargetUrl } from "./url-policy.mjs";
 
 const REDIRECTS = new Set([301, 302, 303, 307, 308]);
+const FORWARDED_REQUEST_HEADERS = new Set(["accept", "accept-language", "user-agent"]);
 
 function pinnedLookup(address) {
   return (_hostname, options, callback) => {
@@ -26,7 +27,23 @@ function assertInScope(url, allowedHosts) {
   }
 }
 
-function requestOnce(url, address, { timeoutMs, maxBytes, requestImpl }) {
+function safeRequestHeaders(input = {}) {
+  const headers = {
+    accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
+    "accept-encoding": "identity",
+    "user-agent": "FormFailureRadar/0.1 authorised-audit"
+  };
+  for (const [name, value] of Object.entries(input)) {
+    const key = name.toLowerCase();
+    if (FORWARDED_REQUEST_HEADERS.has(key) && typeof value === "string" && value.length <= 512) {
+      headers[key] = value;
+    }
+  }
+  headers["accept-encoding"] = "identity";
+  return headers;
+}
+
+function requestOnce(url, address, { timeoutMs, maxBytes, requestImpl, requestHeaders }) {
   return new Promise((resolve, reject) => {
     const transport = requestImpl ?? (url.protocol === "https:" ? https.request : http.request);
     const hostname = url.hostname.replace(/^\[|\]$/g, "");
@@ -34,11 +51,7 @@ function requestOnce(url, address, { timeoutMs, maxBytes, requestImpl }) {
       method: "GET",
       agent: false,
       lookup: pinnedLookup(address),
-      headers: {
-        accept: "text/html,application/xhtml+xml;q=0.9,*/*;q=0.1",
-        "accept-encoding": "identity",
-        "user-agent": "FormFailureRadar/0.1 authorised-audit"
-      },
+      headers: safeRequestHeaders(requestHeaders),
       ...(url.protocol === "https:" && !isIP(hostname) ? { servername: hostname } : {})
     };
 
@@ -82,17 +95,17 @@ function requestOnce(url, address, { timeoutMs, maxBytes, requestImpl }) {
 }
 
 /**
- * Fetch one HTML response without allowing the HTTP client to resolve DNS
- * independently or follow redirects automatically. Every hop is scope-checked,
- * DNS-validated and connected to the selected validated IP address.
- *
- * This is a bounded HTTP fetch primitive, not yet a full browser crawler.
+ * Bounded GET with exact host scope and DNS-pinned sockets. Redirects are
+ * followed manually by default; browser integration can request one hop at a
+ * *time* so the browser's next navigation is independently intercepted.
  */
 export async function safeGet(input, {
   allowedHosts,
   maxRedirects = 3,
   timeoutMs = 8000,
   maxBytes = 1_000_000,
+  followRedirects = true,
+  requestHeaders,
   validate = validateTargetUrl,
   requestImpl
 } = {}) {
@@ -105,6 +118,7 @@ export async function safeGet(input, {
   if (!Number.isInteger(maxBytes) || maxBytes < 1024 || maxBytes > 5_000_000) {
     throw new Error("maxBytes must be between 1024 and 5000000.");
   }
+  if (typeof followRedirects !== "boolean") throw new Error("followRedirects must be a boolean.");
 
   const scope = normalizeAllowedHosts(allowedHosts);
   let current = new URL(String(input));
@@ -125,10 +139,21 @@ export async function safeGet(input, {
     const response = await requestOnce(validated.url, address, {
       timeoutMs,
       maxBytes,
-      requestImpl
+      requestImpl,
+      requestHeaders
     });
 
     if (response.redirect) {
+      if (!followRedirects) {
+        return Object.freeze({
+          url: validated.url.href,
+          status: response.status,
+          headers: response.headers,
+          body: Buffer.alloc(0),
+          redirectLocation: response.redirect,
+          redirectHops: hops
+        });
+      }
       if (redirectCount >= maxRedirects) throw new Error("Redirect limit exceeded.");
       let next;
       try {
