@@ -54,7 +54,7 @@ test("sends only redacted finding evidence and marks generated output for human 
           whyItMatters: "The form may not complete its intended interaction.",
           nextStep: "Inspect the failing script request in a controlled test.",
           confidence: "medium",
-          evidenceQuotes: ["Error at [redacted URL]"]
+          evidenceQuotes: ["Error at https://forms.example/path"]
         }]
       });
     },
