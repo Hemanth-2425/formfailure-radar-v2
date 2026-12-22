@@ -82,13 +82,13 @@ export async function attachScopedBrowserRoutes(context, {
         requestHeaders
       });
       const body = response.body ?? Buffer.alloc(0);
+      if (/attachment/i.test(response.headers?.["content-disposition"] ?? "")) {
+        onBlocked({ url, reason: "download-blocked" });
+        return route.abort("blockedbyclient");
+      }
       totalBytes += body.length;
       if (totalBytes > maxTotalBytes) {
         onBlocked({ url, reason: "total-response-size-limit" });
-        return route.abort("blockedbyclient");
-      }
-      if (/attachment/i.test(response.headers?.["content-disposition"] ?? "")) {
-        onBlocked({ url, reason: "download-blocked" });
         return route.abort("blockedbyclient");
       }
       const headers = browserResponseHeaders(response.headers);
