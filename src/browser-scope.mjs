@@ -5,6 +5,15 @@ const RESPONSE_HEADERS = new Set([
   "last-modified", "location", "expires"
 ]);
 
+function safeUrlLabel(input) {
+  try {
+    const url = new URL(input);
+    return url.origin + url.pathname;
+  } catch {
+    return "[invalid URL]";
+  }
+}
+
 function browserResponseHeaders(headers = {}) {
   const safe = {};
   for (const [name, value] of Object.entries(headers)) {
@@ -50,19 +59,19 @@ export async function attachScopedBrowserRoutes(context, {
     const url = request.url();
     let hostname = "";
     try { hostname = new URL(url).hostname.replace(/^\[|\]$/g, "").toLowerCase().replace(/\.$/, ""); }
-    catch { onBlocked({ url, reason: "invalid-url" }); return route.abort("blockedbyclient"); }
+    catch { onBlocked({ url: safeUrlLabel(url), reason: "invalid-url" }); return route.abort("blockedbyclient"); }
 
     requestCount += 1;
     if (requestCount > maxRequests) {
-      onBlocked({ url, reason: "request-count-limit" });
+      onBlocked({ url: safeUrlLabel(url), reason: "request-count-limit" });
       return route.abort("blockedbyclient");
     }
     if (request.method() !== "GET") {
-      onBlocked({ url, reason: "non-get-method" });
+      onBlocked({ url: safeUrlLabel(url), reason: "non-get-method" });
       return route.abort("blockedbyclient");
     }
     if (!hosts.has(hostname)) {
-      onBlocked({ url, reason: "outside-authorised-host-scope" });
+      onBlocked({ url: safeUrlLabel(url), reason: "outside-authorised-host-scope" });
       return route.abort("blockedbyclient");
     }
 
@@ -83,12 +92,12 @@ export async function attachScopedBrowserRoutes(context, {
       });
       const body = response.body ?? Buffer.alloc(0);
       if (/attachment/i.test(response.headers?.["content-disposition"] ?? "")) {
-        onBlocked({ url, reason: "download-blocked" });
+        onBlocked({ url: safeUrlLabel(url), reason: "download-blocked" });
         return route.abort("blockedbyclient");
       }
       totalBytes += body.length;
       if (totalBytes > maxTotalBytes) {
-        onBlocked({ url, reason: "total-response-size-limit" });
+        onBlocked({ url: safeUrlLabel(url), reason: "total-response-size-limit" });
         return route.abort("blockedbyclient");
       }
       const headers = browserResponseHeaders(response.headers);
@@ -99,7 +108,7 @@ export async function attachScopedBrowserRoutes(context, {
         body
       });
     } catch (error) {
-      onBlocked({ url, reason: "safe-fetch-rejected", message: error.message });
+      onBlocked({ url: safeUrlLabel(url), reason: "safe-fetch-rejected", message: error.message });
       return route.abort("blockedbyclient");
     }
   });
