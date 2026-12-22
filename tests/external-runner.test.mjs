@@ -80,3 +80,39 @@ test("returns a partial report when the target navigation is blocked by policy",
     await browser.close();
   }
 });
+
+
+test("explores a conditional select state without submitting the form", async () => {
+  const browser = await chromium.launch({ headless: true });
+  const dynamicHtml = `<!doctype html><html lang="en"><head><title>Dynamic fixture</title></head><body>
+    <h1>Application</h1>
+    <label for="applicant">Applicant type</label>
+    <select id="applicant"><option value="person">Person</option><option value="student">Student</option></select>
+    <div id="school" hidden><label for="institution">Institution</label><input id="institution" required></div>
+    <form><button type="submit">Submit</button></form>
+    <script>
+      document.querySelector("#applicant").addEventListener("change", event => {
+        document.querySelector("#school").hidden = event.target.value !== "student";
+      });
+    </script>
+  </body></html>`;
+  try {
+    const report = await scanAuthorisedPage({
+      browser,
+      url: "https://forms.example/application",
+      allowedHosts: ["forms.example"],
+      authorised: true,
+      fetchImpl: async () => ({
+        status: 200,
+        headers: { "content-type": "text/html; charset=utf-8" },
+        body: Buffer.from(dynamicHtml)
+      })
+    });
+    assert.equal(report.summary.dynamicStatesTested, 1);
+    assert.ok(report.observations.dynamicStateTrace[0].visibleControls.some(item => item.id === "institution"));
+    assert.equal(report.observations.controls.some(item => item.id === "institution"), false);
+    assert.equal(report.observations.accessibilityAudit.issueCount, 0);
+  } finally {
+    await browser.close();
+  }
+});
