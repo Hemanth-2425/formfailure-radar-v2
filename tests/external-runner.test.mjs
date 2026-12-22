@@ -112,6 +112,7 @@ test("explores a conditional select state without submitting the form", async ()
       })
     });
     assert.equal(report.summary.dynamicStatesTested, 1);
+    assert.equal(report.summary.dynamicAccessibilityIssues, 1);
     assert.ok(report.observations.dynamicStateTrace[0].visibleControls.some(item => item.id === "institution"));
     const initialInstitution = report.observations.controls.find(item => item.id === "institution");
     assert.ok(initialInstitution);
