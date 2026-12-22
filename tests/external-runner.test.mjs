@@ -1,0 +1,64 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { scanAuthorisedPage } from "../src/external-runner.mjs";
+
+const html = `<!doctype html><html lang="en"><head><title>Authorised fixture</title></head><body>
+  <h1>Contact</h1>
+  <form id="contact"><label for="email">Email</label><input id="email" type="email" required>
+  <button type="submit">Send</button></form>
+</body></html>`;
+
+test("requires explicit authorisation and exact host scope before creating a browser context", async () => {
+  let created = false;
+  const browser = { async newContext() { created = true; throw new Error("must not create"); } };
+  await assert.rejects(scanAuthorisedPage({
+    browser, url: "https://forms.example", allowedHosts: ["forms.example"]
+  }), /Explicit confirmation/);
+  await assert.rejects(scanAuthorisedPage({
+    browser, url: "https://sub.forms.example", allowedHosts: ["forms.example"], authorised: true
+  }), /exact authorised host allowlist/);
+  assert.equal(created, false);
+});
+
+test("loads and inspects an authorised page through the scoped browser fetch layer", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const report = await scanAuthorisedPage({
+      browser,
+      url: "https://forms.example/contact?tracking=private",
+      allowedHosts: ["forms.example"],
+      authorised: true,
+      fetchImpl: async (url, options) => {
+        assert.equal(url, "https://forms.example/contact?tracking=private");
+        assert.deepEqual(options.allowedHosts, ["forms.example"]);
+        return {
+          status: 200,
+          headers: { "content-type": "text/html; charset=utf-8" },
+          body: Buffer.from(html)
+        };
+      },
+      now: (() => { let n = 0; return () => (++n === 1 ? "start" : "finish"); })()
+    });
+    assert.equal(report.target, "https://forms.example/contact");
+    assert.equal(report.httpStatus, 200);
+    assert.equal(report.observations.title, "Authorised fixture");
+    assert.equal(report.observations.forms.length, 1);
+    assert.equal(report.observations.controls.length, 2);
+    assert.equal(report.observations.accessibilityAudit.issueCount, 0);
+    assert.equal(report.startedAt, "start");
+    assert.equal(report.finishedAt, "finish");
+  } finally {
+    await browser.close();
+  }
+});
+
+test("rejects credentials and unsupported protocols before starting a browser context", async () => {
+  const browser = { async newContext() { throw new Error("must not create"); } };
+  await assert.rejects(scanAuthorisedPage({
+    browser, url: "https://user:pass@forms.example", allowedHosts: ["forms.example"], authorised: true
+  }), /credentials/);
+  await assert.rejects(scanAuthorisedPage({
+    browser, url: "file:///etc/passwd", allowedHosts: ["forms.example"], authorised: true
+  }), /Only HTTP and HTTPS/);
+});
