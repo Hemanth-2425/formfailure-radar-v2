@@ -83,6 +83,7 @@ export async function scanAuthorisedPage({
   url,
   allowedHosts,
   authorised = false,
+  exploreDynamicStates = false,
   timeoutMs = 15000,
   maxBytes = 1_000_000,
   fetchImpl,
@@ -110,7 +111,7 @@ export async function scanAuthorisedPage({
   const report = {
     target: safeTargetLabel(target.href),
     authorisedScope: [...scope],
-    mode: "read-only-get-only",
+    mode: exploreDynamicStates ? "authorised-ui-state-exploration-no-direct-submit" : "read-only-get-only",
     startedAt: now(),
     observations: {},
     findings,
@@ -180,7 +181,9 @@ export async function scanAuthorisedPage({
         label: node.labels?.[0]?.innerText?.trim() ?? node.getAttribute("aria-label") ?? null
       }))
     );
-    report.observations.dynamicStateTrace = await exploreSelectStates(page, 8);
+    report.observations.dynamicStateTrace = exploreDynamicStates
+      ? await exploreSelectStates(page, 8)
+      : [];
     report.observations.accessibilityAudit = await auditFormAccessibility(page);
     for (const issue of report.observations.accessibilityAudit.issues) {
       findings.push({
