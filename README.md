@@ -2,20 +2,22 @@
 
 **Find the failure. Explain the cause. Prove the fix.**
 
-F2R is a form-quality intelligence prototype. It runs controlled browser checks, records observed evidence and exports a report.
+F2R is a form-quality intelligence prototype. It runs controlled browser checks against a bundled local sample form, records observed evidence and exports a report.
 
 ## Current working prototype
 
-The repository now includes:
+The repository includes:
 - A local web dashboard at `http://127.0.0.1:4173`
 - A Playwright runner for the bundled sample registration form
 - Conditional-field discovery and synthetic form interactions
 - Native invalid-email validation checks
 - Browser page-error, console-error and failed-request capture
+- Initial deterministic accessibility checks for document language, duplicate IDs, accessible names, ARIA references, heading-level jumps and visible negative tabindex
+- Evidence-derived dashboard check statuses (PASS, REVIEW or FAIL)
 - JSON and HTML report exports
 - GitHub Actions smoke-test workflow
 
-**Scope limitation:** The dashboard currently scans only the bundled local sample form. It does not yet accept arbitrary website URLs, crawl external pages, run a complete accessibility audit, or provide AI-generated root-cause explanations. Those features must not be represented as implemented.
+**Scope limitations:** The runner currently scans only the bundled local sample form. It does not accept arbitrary website URLs or crawl external pages. The accessibility checks are an initial deterministic subset, not a complete WCAG conformance audit. Evidence currently consists of structured observations, check results, findings and reproduction steps; screenshot capture and full interaction traces are not implemented. AI-generated root-cause explanations and scan history/regression comparisons are not implemented.
 
 ## Run locally
 
@@ -29,7 +31,7 @@ npm start
 
 Open `http://127.0.0.1:4173` and choose **Run sample scan**.
 
-To run the browser checks directly:
+To run the browser checks and unit tests directly:
 
 ```bash
 npm test
@@ -38,38 +40,43 @@ npm run test:headed
 
 Reports are written to `artifacts/f2r-report.json` and `artifacts/f2r-report.html`.
 
-## Intended workflow
+## Current sample workflow
 
-1. **Authorise** — confirm permission and scope before testing a form.
-2. **Configure** — select scenarios and use synthetic test data.
-3. **Observe** — inspect rendered fields, browser events and network outcomes.
-4. **Detect** — apply deterministic checks to observable failures.
-5. **Explain** — generate evidence-linked diagnostic hypotheses.
-6. **Review** — let a human validate findings and proposed actions.
-7. **Verify** — rerun the scenario to check whether a fix resolved the issue.
+1. Open the bundled sample registration form in Chromium.
+2. Record the initial title, fields and deterministic accessibility observations.
+3. Select Student and verify that the conditional institution field appears.
+4. submit an invalid synthetic email and verify native browser rejection.
+5. Complete a valid synthetic path and verify the confirmation message.
+6. Convert collected observations into stable check results and render them in the dashboard.
+7. Export the JSON or HTML evidence report.
+
+The PASS/REVIEW/FAIL statuses describe only these bundled sample scenarios. A PASS is not a claim that an arbitrary website is accessible or defect-free.
 
 ## Roadmap
 
 - [x] Local sample-form Playwright runner
 - [x] Dashboard and report downloads
 - [x] Conditional field and native validation checks
-- [ ] Accessibility audit and keyboard/focus checks
+- [x] Initial deterministic accessibility checks (limited subset; not a full WCAG audit)
+- [x] Evidence-derived dashboard check states
 - [ ] Screenshot evidence and reproducible interaction traces
 - [ ] Authorised external URL scanning with SSRF protections and strict scope controls
 - [ ] AI-assisted evidence summaries, clearly separated from verified facts
 - [ ] Scan history and regression comparisons
-- [ ] End-to-end tests for the dashboard and deployment
+- [ ] End-to-end tests for dashboard workflows and deployment
 
 ## Safety and privacy
 
 - Test only forms for which the operator has explicit authorisation.
-- Prefer synthetic data; avoid real personal or sensitive data.
-- Redact secrets and personal data from logs and screenshots.
+- The current runner is restricted to the bundled local sample form; it does not scan user-supplied or third-party URLs.
+- Use synthetic data. Do not enter real personal, financial, authentication or other sensitive data into test forms.
+- Reports may contain page text, field labels, validation messages and browser error details. Review and redact reports before sharing them.
 - Do not bypass CAPTCHA, authentication, rate limits or access controls.
-- Keep AI-generated explanations labelled as hypotheses until reviewed.
-- Use bounded test runs and respect the target service.
+- Do not interpret deterministic checks as a legal or formal accessibility certification.
+- Keep AI-generated explanations labelled as hypotheses if and when that capability is introduced; require human review before acting on recommendations.
+- Keep test runs bounded and respect the target service.
 
-External URL scanning is intentionally not enabled until authorisation, destination validation, private-network blocking, redirect validation, request limits and data-redaction controls are implemented and tested.
+External URL scanning is intentionally not enabled. Before it can be introduced, the implementation must enforce explicit target scope, resolve and block loopback/private/link-local/reserved destinations, revalidate DNS at connection time, validate every redirect destination, restrict protocols and ports, cap requests/timeouts/response sizes, and include adversarial tests. Documentation alone is not a security control.
 
 ## Evaluation approach
 
