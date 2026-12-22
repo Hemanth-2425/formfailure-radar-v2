@@ -37,6 +37,13 @@ function render(data) {
     `<tr><td>${esc(name)}</td><td class="${result === "PASS" ? "result-ok" : "result-warn"}">${esc(result)}</td><td>${esc(detail)}</td></tr>`
   ).join("");
 
+  const explainButton = document.querySelector("#explain-findings");
+  if (explainButton) explainButton.disabled = !(Array.isArray(data.findings) && data.findings.length > 0);
+  const explanationStatus = document.querySelector("#explanation-status");
+  const explanationList = document.querySelector("#explanations");
+  if (explanationStatus) explanationStatus.textContent = "";
+  if (explanationList) explanationList.innerHTML = "";
+
   document.querySelector("#evidence").textContent = JSON.stringify({
     checks: data.checks ?? [],
     observations: data.observations ?? {},
@@ -110,3 +117,41 @@ refreshHistory?.addEventListener("click", async () => {
 });
 
 loadHistory();
+
+
+const explainButton = document.querySelector("#explain-findings");
+explainButton?.addEventListener("click", async () => {
+  const status = document.querySelector("#explanation-status");
+  const list = document.querySelector("#explanations");
+  explainButton.disabled = true;
+  status.textContent = "Preparing redacted evidence for AI review…";
+  list.innerHTML = "";
+  try {
+    const response = await fetch("/api/explain", { method: "POST" });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Explanation request failed.");
+    if (result.status === "not-configured") {
+      status.textContent = "AI is not configured. Set OPENAI_API_KEY and OPENAI_MODEL on the server to enable it.";
+      return;
+    }
+    if (result.status === "no-findings") {
+      status.textContent = "No findings need explanation.";
+      return;
+    }
+    status.textContent = "AI hypotheses generated. Human review is required before accepting any diagnosis or action.";
+    list.innerHTML = (result.explanations ?? []).map(item => `
+      <article class="explanation-card">
+        <div class="explanation-meta">${esc(item.findingId)} · ${esc(item.confidence)} confidence · HUMAN REVIEW</div>
+        <h4>${esc(item.likelyCause)}</h4>
+        <p><b>Why it matters:</b> ${esc(item.whyItMatters)}</p>
+        <p><b>Suggested next step:</b> ${esc(item.nextStep)}</p>
+        <p class="help"><b>Evidence quoted:</b> ${(item.evidenceQuotes ?? []).map(quote => `“${esc(quote)}”`).join(" · ")}</p>
+        <p class="help">${esc(item.classification)}. Not a verified fact.</p>
+      </article>
+    `).join("");
+  } catch (error) {
+    status.textContent = "Could not generate explanations: " + error.message;
+  } finally {
+    explainButton.disabled = false;
+  }
+});
