@@ -80,6 +80,16 @@ try {
     });
   }
 
+  // Audit again after the conditional UI state has changed. A missing audit
+  // must never be represented as a passing dynamic accessibility check.
+  const postInteractionAudit = await auditFormAccessibility(page);
+  evidence.observations.postInteractionAccessibilityAudit = postInteractionAudit;
+  for (const issue of postInteractionAudit.issues) {
+    addFinding({ id: issue.id, severity: issue.severity, title: issue.title,
+      observed: issue.element + ": " + issue.evidence,
+      steps: ["Open the sample form", "Reveal the conditional institution field", "Inspect the reported element"] });
+  }
+
   // Verify deterministic native required-field validation.
   await page.locator("#name").fill("F2R Synthetic Tester");
   await page.locator("#email").fill("not-an-email");
@@ -115,7 +125,6 @@ try {
     });
   }
 
-  // Build the exact checks shown by the dashboard from collected evidence.
   evidence.checks = buildChecks(evidence.observations, findings);
   evidence.summary = {
     checks: evidence.checks.length,
