@@ -31,7 +31,10 @@ function redact(text) {
     .slice(0, MAX_TEXT)
     .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, "[redacted email]")
     .replace(/\bBearer\s+[A-Za-z0-9._~+/-]+=*/gi, "Bearer [redacted]")
-    .replace(/\b(api[_-]?key|token|password|secret)\s*[:=]\s*[^\s,;]+/gi, "$1=[redacted]")
+    .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, "[redacted token]")
+    .replace(/\bAKIA[0-9A-Z]{16}\b/g, "[redacted key]")
+    .replace(/\bsk-[A-Za-z0-9_-]{16,}\b/g, "[redacted key]")
+    .replace(/\b(api[_-]?key|token|password|secret|cookie|session)\s*[:=]\s*[^\s,;]+/gi, "$1=[redacted]")
     .replace(/\b\d{10,}\b/g, "[redacted number]")
     .replace(/https?:\/\/[^\s"'<>]+/gi, value => {
       try { const url = new URL(value); return url.origin + url.pathname; }
