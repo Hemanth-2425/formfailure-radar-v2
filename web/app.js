@@ -48,7 +48,6 @@ function render(data) {
     link.href = "/api/report/" + kind;
     link.classList.remove("disabled");
   }
-  loadHistory();
 }
 
 async function loadHistory() {
