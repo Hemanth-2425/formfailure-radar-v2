@@ -16,6 +16,7 @@ The repository includes:
 - Evidence-derived dashboard check statuses (PASS, REVIEW or FAIL)
 - JSON and HTML report exports
 - Persistent local scan history with read-only history/detail endpoints and latest-run regression comparison
+- Optional AI explanation endpoint using redacted finding evidence, exact evidence quotes and mandatory human-review labels
 - A DNS-aware URL policy preflight with tests
 - A bounded HTTP GET primitive that pins each request to a validated address, requires an exact host allowlist, revalidates redirects and caps redirect count, timeout and response bytes
 
@@ -46,6 +47,8 @@ Reports are written to `artifacts/f2r-report.json` and `artifacts/f2r-report.htm
 
 Read-only history endpoints are available at `GET /api/history`, `GET /api/history/:scanId`, and `GET /api/history/compare`. The dashboard shows recent runs and a comparison of the two newest saved scans.
 
+Optional AI explanations use the OpenAI Responses API. Set `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment. The service sends only redacted finding summaries and observed snippets, requests structured output, and rejects unknown finding IDs or evidence quotes not present in the scan. AI output is explicitly labelled as a hypothesis and requires human review. The API key is never sent to the browser. If these environment variables are absent, the feature stays disabled.
+
 ## Current sample workflow
 
 1. Open the bundled sample registration form in Chromium.
@@ -74,7 +77,7 @@ The PASS/REVIEW/FAIL statuses describe only these bundled sample scenarios. A PA
 - [ ] Authorised external URL scanning with explicit ownership/permission confirmation and strict target scope
 - [ ] Screenshot evidence and reproducible interaction traces
 - [x] Persistent scan history and check/finding regression comparison (local filesystem storage; no multi-user database)
-- [ ] AI-assisted evidence summaries, clearly separated from verified facts
+- [x] Optional AI-assisted evidence summaries with quote validation and human-review boundaries (requires server API configuration)
 - [ ] End-to-end tests for dashboard workflows and deployment
 
 ## Safety and privacy
@@ -88,7 +91,7 @@ The PASS/REVIEW/FAIL statuses describe only these bundled sample scenarios. A PA
 - Keep AI-generated explanations labelled as hypotheses if and when that capability is introduced; require human review before acting on recommendations.
 - Keep test runs bounded and respect the target service.
 
-The scoped browser helper and read-only scanner route ordinary HTTP GET requests through the pinned fetch layer, reject non-GET requests, block WebSockets and disable service workers. This is useful defence in depth, but it is not a complete browser or OS network isolation boundary: browser features and implementation mistakes must not be assumed contained by Playwright routing alone. Before external scanning is exposed to users, the integration needs consent UX, adversarial end-to-end tests, and deployment-level egress restrictions that deny private, loopback, link-local and metadata networks. Keep the external scan feature disabled until those controls are verified.
+The scoped browser helper and read-only scanner route ordinary HTTP GET requests through the pinned fetch layer, reject non-GET requests, block WebSockets and disable service workers, cap a scan at 100 requests and 10 MB of aggregate response bodies, block downloads, and redact query strings from blocked-request evidence. This is useful defence in depth, but it is not a complete browser or OS network isolation boundary: browser features and implementation mistakes must not be assumed contained by Playwright routing alone. Before external scanning is exposed to users, the integration needs consent UX, adversarial end-to-end tests, and deployment-level egress restrictions that deny private, loopback, link-local and metadata networks. Keep the external scan feature disabled until those controls are verified.
 
 ## Evaluation approach
 
