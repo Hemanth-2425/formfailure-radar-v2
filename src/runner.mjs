@@ -1,5 +1,6 @@
 import { chromium } from "playwright";
 import { auditFormAccessibility } from "./a11y-audit.mjs";
+import { buildChecks } from "./checks.mjs";
 import { renderHtmlReport } from "./html-report.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -114,14 +115,20 @@ try {
     });
   }
 
-  evidence.finishedAt = new Date().toISOString();
+  // Build the exact checks shown by the dashboard from collected evidence.
+  evidence.checks = buildChecks(evidence.observations, findings);
   evidence.summary = {
+    checks: evidence.checks.length,
+    passedChecks: evidence.checks.filter(item => item.status === "PASS").length,
+    reviewChecks: evidence.checks.filter(item => item.status === "REVIEW").length,
+    failedChecks: evidence.checks.filter(item => item.status === "FAIL").length,
     findings: findings.length,
     critical: findings.filter(item => item.severity === "critical").length,
     high: findings.filter(item => item.severity === "high").length,
     medium: findings.filter(item => item.severity === "medium").length,
     low: findings.filter(item => item.severity === "low").length
   };
+  evidence.finishedAt = new Date().toISOString();
 
   await mkdir(outDir, { recursive: true });
   await writeFile(resolve(outDir, "f2r-report.json"), JSON.stringify(evidence, null, 2));
