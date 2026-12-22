@@ -1,0 +1,128 @@
+import { auditFormAccessibility } from "./a11y-audit.mjs";
+import { createScopedBrowserContext } from "./browser-scope.mjs";
+
+function safeTargetLabel(input) {
+  const url = new URL(input);
+  return url.origin + url.pathname;
+}
+
+/**
+ * Run a read-only, explicitly authorised browser inspection. This performs
+ * GET navigation/resource requests only; all POST/PUT/PATCH/DELETE requests
+ * are blocked by the scoped browser route layer.
+ */
+export async function scanAuthorisedPage({
+  browser,
+  url,
+  allowedHosts,
+  authorised = false,
+  timeoutMs = 15000,
+  maxBytes = 1_000_000,
+  fetchImpl,
+  now = () => new Date().toISOString()
+} = {}) {
+  if (authorised !== true) {
+    throw new Error("Explicit confirmation of ownership or written permission is required.");
+  }
+  if (!browser) throw new Error("A Playwright browser instance is required.");
+  if (!Array.isArray(allowedHosts) || allowedHosts.length === 0) {
+    throw new Error("An explicit authorised host allowlist is required.");
+  }
+  const target = new URL(String(url));
+  const hostname = target.hostname.replace(/^\[|\]$/g, "").toLowerCase().replace(/\.$/, "");
+  const scope = new Set(allowedHosts.map(host => String(host).toLowerCase().replace(/\.$/, "")));
+  if (!scope.has(hostname)) throw new Error("The target hostname must be included in the exact authorised host allowlist.");
+  if (!["http:", "https:"].includes(target.protocol)) throw new Error("Only HTTP and HTTPS targets are allowed.");
+  if (target.username || target.password) throw new Error("URLs containing credentials are not allowed.");
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000) {
+    throw new Error("timeoutMs must be between 1000 and 30000.");
+  }
+
+  const findings = [];
+  const blockedRequests = [];
+  const report = {
+    target: safeTargetLabel(target.href),
+    authorisedScope: [...scope],
+    mode: "read-only-get-only",
+    startedAt: now(),
+    observations: {},
+    findings,
+    blockedRequests
+  };
+
+  const context = await createScopedBrowserContext(browser, {
+    allowedHosts: [...scope],
+    fetchImpl,
+    maxBytes,
+    timeoutMs,
+    onBlocked: event => blockedRequests.push(event)
+  });
+
+  try {
+    const page = await context.newPage();
+    page.setDefaultNavigationTimeout(timeoutMs);
+    page.setDefaultTimeout(Math.min(timeoutMs, 10000));
+    page.on("pageerror", error => findings.push({
+      id: "JS-001", severity: "high", title: "Uncaught page JavaScript error",
+      observed: error.message
+    }));
+    page.on("console", message => {
+      if (message.type() === "error") findings.push({
+        id: "CONSOLE-001", severity: "medium", title: "Browser console error",
+        observed: message.text()
+      });
+    });
+    page.on("requestfailed", request => findings.push({
+      id: "REQUEST-001", severity: "medium", title: "Browser request did not complete",
+      observed: request.url().split("?")[0] + " — " + (request.failure()?.errorText ?? "blocked or failed")
+    }));
+
+    const response = await page.goto(target.href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    report.httpStatus = response?.status() ?? null;
+    report.finalUrl = safeTargetLabel(page.url());
+    report.observations.title = await page.title();
+    report.observations.forms = await page.locator("form").evaluateAll(forms =>
+      forms.map(form => {
+        let actionHost = null;
+        try { actionHost = new URL(form.action, document.baseURI).hostname; } catch {}
+        return {
+          id: form.id || null,
+          method: (form.method || "get").toUpperCase(),
+          actionHost
+        };
+      })
+    );
+    report.observations.controls = await page.locator("input, select, textarea, button").evaluateAll(nodes =>
+      nodes.map(node => ({
+        tag: node.tagName.toLowerCase(),
+        id: node.id || null,
+        name: node.getAttribute("name"),
+        type: node.getAttribute("type"),
+        required: Boolean(node.required),
+        disabled: Boolean(node.disabled),
+        visible: Boolean(node.getClientRects().length),
+        label: node.labels?.[0]?.innerText?.trim() ?? node.getAttribute("aria-label") ?? null
+      }))
+    );
+    report.observations.accessibilityAudit = await auditFormAccessibility(page);
+    for (const issue of report.observations.accessibilityAudit.issues) {
+      findings.push({
+        id: issue.id,
+        severity: issue.severity,
+        title: issue.title,
+        observed: issue.element + ": " + issue.evidence
+      });
+    }
+    report.finishedAt = now();
+    report.summary = {
+      forms: report.observations.forms.length,
+      controls: report.observations.controls.length,
+      accessibilityIssues: report.observations.accessibilityAudit.issueCount,
+      browserFindings: findings.length,
+      blockedRequests: blockedRequests.length
+    };
+    return report;
+  } finally {
+    await context.close();
+  }
+}
