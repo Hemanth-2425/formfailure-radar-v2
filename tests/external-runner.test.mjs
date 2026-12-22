@@ -119,3 +119,28 @@ test("explores a conditional select state without submitting the form", async ()
     await browser.close();
   }
 });
+
+test("keeps dynamic UI interactions disabled unless explicitly opted in", async () => {
+  const browser = await chromium.launch({ headless: true });
+  const html = `<!doctype html><html lang="en"><body>
+    <label for="kind">Type</label><select id="kind"><option value="a">A</option><option value="b">B</option></select>
+    <div hidden><label for="extra">Extra</label><input id="extra"></div>
+  </body></html>`;
+  try {
+    const report = await scanAuthorisedPage({
+      browser,
+      url: "https://forms.example/",
+      allowedHosts: ["forms.example"],
+      authorised: true,
+      fetchImpl: async () => ({
+        status: 200,
+        headers: { "content-type": "text/html" },
+        body: Buffer.from(html)
+      })
+    });
+    assert.equal(report.mode, "read-only-get-only");
+    assert.equal(report.summary.dynamicStatesTested, 0);
+  } finally {
+    await browser.close();
+  }
+});
