@@ -34,7 +34,6 @@ export async function scanAuthorisedPage({
   const hostname = target.hostname.replace(/^\[|\]$/g, "").toLowerCase().replace(/\.$/, "");
   const scope = new Set(allowedHosts.map(host => String(host).toLowerCase().replace(/\.$/, "")));
   if (!scope.has(hostname)) throw new Error("The target hostname must be included in the exact authorised host allowlist.");
-  if (target.username || target.password) throw new Error("URLs containing credentials are not allowed.");
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > 30000) {
     throw new Error("timeoutMs must be between 1000 and 30000.");
   }
@@ -78,7 +77,16 @@ export async function scanAuthorisedPage({
       observed: request.url().split("?")[0] + " — " + (request.failure()?.errorText ?? "blocked or failed")
     }));
 
-    const response = await page.goto(target.href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    let response = null;
+    try {
+      response = await page.goto(target.href, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+    } catch {
+      report.navigationError = true;
+      findings.push({
+        id: "NAV-001", severity: "high", title: "Target page could not be loaded safely",
+        observed: "Navigation failed, timed out, or was blocked by the authorised network policy."
+      });
+    }
     report.httpStatus = response?.status() ?? null;
     report.finalUrl = safeTargetLabel(page.url());
     report.observations.title = await page.title();
