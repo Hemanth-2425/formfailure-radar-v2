@@ -48,6 +48,39 @@ function render(data) {
     link.href = "/api/report/" + kind;
     link.classList.remove("disabled");
   }
+  loadHistory();
+}
+
+async function loadHistory() {
+  const status = document.querySelector("#history-status");
+  const emptyHistory = document.querySelector("#history-empty");
+  const rows = document.querySelector("#history-rows");
+  const comparison = document.querySelector("#history-comparison");
+  if (!status || !rows || !comparison) return;
+  status.textContent = "Loading saved scans…";
+  try {
+    const [historyResponse, compareResponse] = await Promise.all([
+      fetch("/api/history"),
+      fetch("/api/history/compare")
+    ]);
+    if (!historyResponse.ok || !compareResponse.ok) throw new Error("History could not be loaded.");
+    const history = await historyResponse.json();
+    const delta = await compareResponse.json();
+    rows.innerHTML = history.map(item => {
+      const when = item.savedAt ? new Date(item.savedAt).toLocaleString() : "—";
+      const findings = item.summary?.findings ?? "—";
+      return `<tr><td>${esc(when)}</td><td>${esc(item.target || "—")}</td><td>${esc(findings)}</td><td><a class="secondary" href="/api/history/${encodeURIComponent(item.scanId)}" target="_blank" rel="noopener">JSON</a></td></tr>`;
+    }).join("");
+    emptyHistory.hidden = history.length !== 0;
+    comparison.textContent = delta
+      ? JSON.stringify(delta, null, 2)
+      : "Run at least two scans to compare changes.";
+    status.textContent = history.length
+      ? `${history.length} saved scan(s) · newest first`
+      : "No saved scans yet.";
+  } catch (error) {
+    status.textContent = error.message;
+  }
 }
 
 runButton.addEventListener("click", async () => {
@@ -60,6 +93,7 @@ runButton.addEventListener("click", async () => {
     if (!response.ok) throw new Error(body.error || "Scan failed");
     render(body);
     progress.textContent = "Scan completed. Review the evidence and download the report.";
+    await loadHistory();
   } catch (error) {
     progress.textContent = "Could not complete scan: " + error.message;
     document.querySelector("#test-status").textContent = "Error";
@@ -67,3 +101,13 @@ runButton.addEventListener("click", async () => {
     runButton.disabled = false;
   }
 });
+
+
+const refreshHistory = document.querySelector("#refresh-history");
+refreshHistory?.addEventListener("click", async () => {
+  refreshHistory.disabled = true;
+  try { await loadHistory(); }
+  finally { refreshHistory.disabled = false; }
+});
+
+loadHistory();
