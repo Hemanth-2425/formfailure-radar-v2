@@ -127,3 +127,58 @@ test("closes the context if route installation fails", async () => {
   await assert.rejects(createScopedBrowserContext(browser, { allowedHosts: ["forms.example"] }), /route install failed/);
   assert.equal(context.closed, true);
 });
+
+test("caps request count and cumulative response bytes", async () => {
+  const context = fakeContext();
+  const blocked = [];
+  let calls = 0;
+  await attachScopedBrowserRoutes(context, {
+    allowedHosts: ["forms.example"],
+    maxRequests: 1,
+    maxTotalBytes: 1024,
+    fetchImpl: async () => {
+      calls += 1;
+      return { status: 200, headers: {}, body: Buffer.alloc(700) };
+    },
+    onBlocked: item => blocked.push(item)
+  });
+  const first = fakeRoute(fakeRequest({ url: "https://forms.example/one" }));
+  const second = fakeRoute(fakeRequest({ url: "https://forms.example/two" }));
+  await context.handler(first);
+  await context.handler(second);
+  assert.equal(calls, 1);
+  assert.equal(first.fulfilled.status, 200);
+  assert.equal(second.aborted, "blockedbyclient");
+  assert.equal(blocked[0].reason, "request-count-limit");
+});
+
+test("blocks attachment downloads and cumulative response-size overflow", async () => {
+  const context = fakeContext();
+  const blocked = [];
+  await attachScopedBrowserRoutes(context, {
+    allowedHosts: ["forms.example"],
+    maxTotalBytes: 1024,
+    fetchImpl: async url => url.endsWith("/download")
+      ? { status: 200, headers: { "content-disposition": "attachment; filename=x.zip" }, body: Buffer.alloc(100) }
+      : { status: 200, headers: {}, body: Buffer.alloc(700) },
+    onBlocked: item => blocked.push(item)
+  });
+  const first = fakeRoute(fakeRequest({ url: "https://forms.example/large-a" }));
+  const second = fakeRoute(fakeRequest({ url: "https://forms.example/large-b" }));
+  const download = fakeRoute(fakeRequest({ url: "https://forms.example/download" }));
+  await context.handler(first);
+  await context.handler(second);
+  await context.handler(download);
+  assert.equal(first.fulfilled.status, 200);
+  assert.equal(second.aborted, "blockedbyclient");
+  assert.equal(download.aborted, "blockedbyclient");
+  assert.ok(blocked.some(item => item.reason === "total-response-size-limit"));
+  assert.ok(blocked.some(item => item.reason === "download-blocked"));
+});
+
+test("fails closed if WebSocket route blocking is unavailable", async () => {
+  const context = { async route() {} };
+  await assert.rejects(attachScopedBrowserRoutes(context, {
+    allowedHosts: ["forms.example"]
+  }), /cannot enforce WebSocket blocking/);
+});
