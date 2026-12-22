@@ -46,8 +46,6 @@ test("loads and inspects an authorised page through the scoped browser fetch lay
     assert.equal(report.observations.forms.length, 1);
     assert.equal(report.observations.controls.length, 2);
     assert.equal(report.observations.accessibilityAudit.issueCount, 0);
-    assert.ok(report.observations.dynamicStateTrace[0].accessibilityIssueIds.includes("A11Y-NAME-001"));
-    assert.ok(report.findings.some(item => item.id === "A11Y-NAME-001" && item.observed.includes("option index 1")));
     assert.equal(report.startedAt, "start");
     assert.equal(report.finishedAt, "finish");
   } finally {
@@ -118,6 +116,8 @@ test("explores a conditional select state without submitting the form", async ()
     assert.ok(initialInstitution);
     assert.equal(initialInstitution.visible, false);
     assert.equal(report.observations.accessibilityAudit.issueCount, 0);
+    assert.ok(report.observations.dynamicStateTrace[0].accessibilityIssueIds.includes("A11Y-NAME-001"));
+    assert.ok(report.findings.some(item => item.id === "A11Y-NAME-001" && item.observed.includes("option index 1")));
   } finally {
     await browser.close();
   }
