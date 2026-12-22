@@ -62,3 +62,21 @@ test("rejects credentials and unsupported protocols before starting a browser co
     browser, url: "file:///etc/passwd", allowedHosts: ["forms.example"], authorised: true
   }), /Only HTTP and HTTPS/);
 });
+
+test("returns a partial report when the target navigation is blocked by policy", async () => {
+  const browser = await chromium.launch({ headless: true });
+  try {
+    const report = await scanAuthorisedPage({
+      browser,
+      url: "https://forms.example/contact",
+      allowedHosts: ["forms.example"],
+      authorised: true,
+      fetchImpl: async () => { throw new Error("blocked private address"); }
+    });
+    assert.equal(report.navigationError, true);
+    assert.ok(report.findings.some(item => item.id === "NAV-001"));
+    assert.equal(report.summary.forms, 0);
+  } finally {
+    await browser.close();
+  }
+});
