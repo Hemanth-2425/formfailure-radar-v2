@@ -22,7 +22,7 @@ The repository includes:
 
 **Important integration limitation:** The repository now also includes an explicitly authorised, read-only external page scanner module. It explores a bounded number of select-driven dynamic UI states without submitting forms and re-audits accessibility after each state. It requires an explicit authorisation flag and exact hostname allowlist, creates a Playwright context with service workers disabled, routes HTTP GET requests through the DNS-pinned fetch layer, blocks non-GET and out-of-scope requests, strips browser credentials, and closes WebSockets. The module is covered by tests but is not yet wired into a user-facing dashboard workflow or deployed as an external scanning feature. It is not an OS-level network sandbox. The current production runner still scans only the bundled local sample form.
 
-The accessibility checks are an initial deterministic subset, not a complete WCAG conformance audit. Evidence currently consists of structured observations, check results, findings and reproduction steps; screenshot capture and full interaction traces are not implemented. AI-generated root-cause explanations and scan history/regression comparisons are not implemented.
+The accessibility checks are an initial deterministic subset, not a complete WCAG conformance audit. Evidence currently consists of structured observations, bounded select-state traces, check results, findings and reproduction steps; screenshot capture and full interaction traces are not implemented. AI explanations are optional hypotheses requiring human review. Scan history and regression comparison are implemented using local filesystem storage.
 
 ## Run locally
 
