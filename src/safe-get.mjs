@@ -65,6 +65,10 @@ function requestOnce(url, address, { timeoutMs, maxBytes, requestImpl, requestHe
     const req = transport(url, options, response => {
       const status = response.statusCode ?? 0;
       const headers = response.headers ?? {};
+      if (headers["content-encoding"] && headers["content-encoding"] !== "identity") {
+        response.resume?.();
+        return finish(new Error("Compressed target responses are not accepted by the safe fetch layer."));
+      }
       if (REDIRECTS.has(status) && headers.location) {
         response.resume?.();
         return finish(null, { status, headers, redirect: headers.location });
@@ -145,12 +149,19 @@ export async function safeGet(input, {
 
     if (response.redirect) {
       if (!followRedirects) {
+        let next;
+        try { next = new URL(response.redirect, validated.url); }
+        catch { throw new Error("Redirect contained an invalid Location URL."); }
+        if (!["http:", "https:"].includes(next.protocol)) {
+          throw new Error("Redirect attempted to use a disallowed protocol.");
+        }
+        assertInScope(next, scope);
         return Object.freeze({
           url: validated.url.href,
           status: response.status,
           headers: response.headers,
           body: Buffer.alloc(0),
-          redirectLocation: response.redirect,
+          redirectLocation: next.href,
           redirectHops: hops
         });
       }
