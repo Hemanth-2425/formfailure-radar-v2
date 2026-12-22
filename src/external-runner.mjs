@@ -53,7 +53,14 @@ async function exploreSelectStates(page, maxStates = 8) {
           controlName: details.name,
           selectedOptionIndex: option.index,
           visibleControls,
-          accessibilityIssueIds: audit.issues.map(issue => issue.id)
+          accessibilityIssueIds: audit.issues.map(issue => issue.id),
+          accessibilityIssues: audit.issues.map(issue => ({
+            id: issue.id,
+            severity: issue.severity,
+            title: issue.title,
+            element: issue.element,
+            evidence: issue.evidence
+          }))
         });
       } catch {
         trace.push({
@@ -181,9 +188,22 @@ export async function scanAuthorisedPage({
         label: node.labels?.[0]?.innerText?.trim() ?? node.getAttribute("aria-label") ?? null
       }))
     );
+    if (typeof exploreDynamicStates !== "boolean") {
+      throw new Error("exploreDynamicStates must be a boolean.");
+    }
     report.observations.dynamicStateTrace = exploreDynamicStates
       ? await exploreSelectStates(page, 8)
       : [];
+    for (const state of report.observations.dynamicStateTrace) {
+      for (const issue of state.accessibilityIssues ?? []) {
+        findings.push({
+          id: issue.id,
+          severity: issue.severity,
+          title: issue.title,
+          observed: `After select option index ${state.selectedOptionIndex} on ${state.controlId || state.controlName || "select"}: ${issue.element}: ${issue.evidence}`
+        });
+      }
+    }
     report.observations.accessibilityAudit = await auditFormAccessibility(page);
     for (const issue of report.observations.accessibilityAudit.issues) {
       findings.push({
