@@ -23,7 +23,7 @@ function runScan(){return new Promise((resolveRun,reject)=>{const child=spawn(pr
 const server=createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,"http://localhost");
-  if(req.method==="GET" && url.pathname==="/api/health") return send(res,200,JSON.stringify({ok:true,mode:"local-sample-only",externalScanEnabled:externalScanCapability()}));
+  if(req.method==="GET" && url.pathname==="/api/health") return send(res,200,JSON.stringify({ok:true,mode:externalScanCapability()?"authorised-external-scan-enabled":"sample-only",externalScanEnabled:externalScanCapability(),publicDeploymentReady:false,reason:"Authentication, rate limiting, multi-user isolation and durable storage are not implemented."}));
   if(req.method==="GET" && url.pathname==="/api/history") return send(res,200,JSON.stringify(await listScans({historyDir:resolve(artifacts,"history")})));
   if(req.method==="GET" && url.pathname==="/api/history/compare") return send(res,200,JSON.stringify(await compareLatestScans({historyDir:resolve(artifacts,"history")})));
   if(req.method==="GET" && url.pathname.startsWith("/api/history/")) {
