@@ -118,3 +118,9 @@ The app can be bound to a container interface with `HOST=0.0.0.0`, but that sett
 A hosting provider's free web-service tier may sleep and may use ephemeral storage. In particular, do not treat a successful health check as proof of production readiness. `GET /api/health` reports `publicDeploymentReady: false` and lists the current blockers. External scanning must remain disabled on any public deployment until the deployment host's Linux network-namespace isolation and egress controls have been tested directly.
 
 For a private, temporary demo only, keep the service access-restricted and use synthetic data. Re-run the full test suite and the external-scan security test matrix on the actual host before considering any broader exposure.
+
+## Restricted demo deployment
+
+When binding outside loopback (for example, on a managed host), the server refuses to start unless `F2R_AUTH_USERNAME` is set and `F2R_AUTH_PASSWORD` contains at least 24 characters. All routes except the health check require HTTP Basic authentication. The server also applies process-local request ceilings (180 requests/minute globally and 5 scan/AI actions/minute). These are single-instance demo safeguards, not production-grade per-user rate limiting or a substitute for a WAF.
+
+For a restricted demo, configure `HOST=0.0.0.0`, `F2R_EXTERNAL_SCAN_ENABLED=false`, `F2R_AUTH_USERNAME`, and a strong unique `F2R_AUTH_PASSWORD` in the hosting provider's secret environment settings. Use synthetic data only. Local scan history and reports remain on ephemeral local storage unless a durable volume/database is configured. The health endpoint intentionally continues to report `publicDeploymentReady: false`; multi-user isolation, durable storage, backups and host-specific security verification remain outstanding.
