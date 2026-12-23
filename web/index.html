@@ -11,7 +11,7 @@
   <a class="brand" href="/"><span class="brand-mark">F2</span><span>F2R<small>FORM QUALITY INTELLIGENCE</small></span></a>
   <div class="nav-label">WORKSPACE</div><a class="nav active" href="/">◫ &nbsp; Overview</a>
   <div class="nav-label">TOOLS</div><a class="nav" href="#scan">◎ &nbsp; New scan</a><a class="nav" href="#results">▤ &nbsp; Reports</a>
-  <div class="side-note"><span class="dot"></span> Local demo mode <p>Scans the bundled sample form using synthetic data. External URL scanning is not enabled yet.</p></div>
+  <div class="side-note"><span class="dot"></span> Prototype mode <p>Sample scans and optional authorised external checks are available. Public deployment is blocked pending authentication and abuse controls.</p></div>
 </aside>
 <main>
 <header><div><div class="eyebrow">FORM QUALITY INTELLIGENCE</div><h1>Find the failure.<br><em>Explain the cause. Prove the fix.</em></h1></div><div class="top-pill"><span class="dot"></span> Engine ready</div></header>
@@ -24,7 +24,7 @@
 <section class="panel" id="scan">
 <div class="panel-head"><div><div class="eyebrow">01 / NEW SCAN</div><h2>Start a form check</h2></div><span class="tag">SAFE DEMO</span></div>
 <label for="target">Target form</label><div class="target-row"><input id="target" value="Bundled sample registration form" readonly><span class="lock">LOCAL</span></div>
-<p class="help">This first build runs against a bundled test form only. URL-based scanning will be added after the authorisation and network-safety controls are implemented.</p>
+<p class="help">Sample scans use a bundled test form. External scans are available only when explicitly enabled on a Linux host with network-namespace isolation; they remain disabled by default.</p>
 <div class="check-list"><span>✓ Conditional field discovery</span><span>✓ Invalid input validation</span><span>✓ Synthetic valid submission</span><span>✓ Browser error capture</span></div>
 <button id="run-scan" class="primary">▶ &nbsp; Run sample scan</button><div id="progress" class="progress" aria-live="polite"></div>
 </section>
