@@ -155,3 +155,56 @@ explainButton?.addEventListener("click", async () => {
     explainButton.disabled = false;
   }
 });
+
+
+const externalUrl = document.querySelector("#external-url");
+const externalConsent = document.querySelector("#external-consent");
+const externalButton = document.querySelector("#run-external-scan");
+const externalStatus = document.querySelector("#external-status");
+const dynamicExplore = document.querySelector("#dynamic-explore");
+
+async function refreshExternalCapability() {
+  try {
+    const response = await fetch("/api/health");
+    const health = await response.json();
+    const enabled = response.ok && health.externalScanEnabled === true;
+    externalButton.disabled = !enabled || !externalConsent.checked || !externalUrl.value.trim();
+    externalStatus.textContent = enabled
+      ? "Isolated scanning is available. Confirm permission and enter the exact target URL."
+      : "External scanning is disabled: the server must run on Linux with unshare --net permitted and F2R_EXTERNAL_SCAN_ENABLED=true.";
+  } catch {
+    externalStatus.textContent = "Could not verify external-scan capability.";
+  }
+}
+function updateExternalButton() {
+  externalButton.disabled = !externalConsent.checked || !externalUrl.value.trim() || externalStatus.textContent.startsWith("External scanning is disabled");
+}
+externalConsent?.addEventListener("change", updateExternalButton);
+externalUrl?.addEventListener("input", updateExternalButton);
+refreshExternalCapability();
+
+externalButton?.addEventListener("click", async () => {
+  externalButton.disabled = true;
+  externalStatus.textContent = "Running isolated, read-only inspection…";
+  try {
+    const response = await fetch("/api/external-scan", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        url: externalUrl.value.trim(),
+        authorised: externalConsent.checked,
+        exploreDynamicStates: dynamicExplore.checked
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "External scan failed.");
+    externalStatus.textContent = "External scan completed. Review the report and verify every finding manually.";
+    render(result);
+    await loadHistory();
+  } catch (error) {
+    externalStatus.textContent = "External scan could not complete: " + error.message;
+  } finally {
+    await refreshExternalCapability();
+    updateExternalButton();
+  }
+});
