@@ -161,7 +161,7 @@ const externalUrl = document.querySelector("#external-url");
 const externalConsent = document.querySelector("#external-consent");
 const externalButton = document.querySelector("#run-external-scan");
 const externalStatus = document.querySelector("#external-status");
-const dynamicExplore = document.querySelector("#dynamic-explore");
+const dynamicExplore = document.querySelector("#dynamic-explore");\nlet externalScanAvailable = false;
 
 async function refreshExternalCapability() {
   try {
