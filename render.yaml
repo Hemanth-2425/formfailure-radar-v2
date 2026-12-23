@@ -3,7 +3,6 @@ services:
     name: formfailure-radar-v2
     runtime: node
     plan: free
-    region: singapore
     branch: work/f2r-deployment-hardening
     buildCommand: npm install && npx playwright install --with-deps chromium
     startCommand: npm start
