@@ -161,23 +161,26 @@ const externalUrl = document.querySelector("#external-url");
 const externalConsent = document.querySelector("#external-consent");
 const externalButton = document.querySelector("#run-external-scan");
 const externalStatus = document.querySelector("#external-status");
-const dynamicExplore = document.querySelector("#dynamic-explore");\nlet externalScanAvailable = false;
+const dynamicExplore = document.querySelector("#dynamic-explore");
+let externalScanAvailable = false;
 
 async function refreshExternalCapability() {
   try {
     const response = await fetch("/api/health");
     const health = await response.json();
-    const enabled = response.ok && health.externalScanEnabled === true;
-    externalButton.disabled = !enabled || !externalConsent.checked || !externalUrl.value.trim();
-    externalStatus.textContent = enabled
+    externalScanAvailable = response.ok && health.externalScanEnabled === true;
+    externalButton.disabled = !externalScanAvailable || !externalConsent.checked || !externalUrl.value.trim();
+    externalStatus.textContent = externalScanAvailable
       ? "Isolated scanning is available. Confirm permission and enter the exact target URL."
       : "External scanning is disabled: the server must run on Linux with unshare --net permitted and F2R_EXTERNAL_SCAN_ENABLED=true.";
   } catch {
+    externalScanAvailable = false;
+    externalButton.disabled = true;
     externalStatus.textContent = "Could not verify external-scan capability.";
   }
 }
 function updateExternalButton() {
-  externalButton.disabled = !externalConsent.checked || !externalUrl.value.trim() || externalStatus.textContent.startsWith("External scanning is disabled");
+  externalButton.disabled = !externalScanAvailable || !externalConsent.checked || !externalUrl.value.trim();
 }
 externalConsent?.addEventListener("change", updateExternalButton);
 externalUrl?.addEventListener("input", updateExternalButton);
