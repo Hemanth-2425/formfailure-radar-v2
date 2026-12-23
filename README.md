@@ -110,3 +110,11 @@ F2R_EXTERNAL_SCAN_ENABLED=true npm start
 The server probes `unshare --net -- true` at runtime. If the probe fails, external scanning remains unavailable. The browser process is launched inside its own network namespace; the Node.js parent process handles the approved GET requests through DNS validation, socket pinning, exact-host checks, redirect revalidation and response limits. The UI requires an explicit ownership/written-permission confirmation and the target's exact hostname. It never directly submits forms. Dynamic select-state exploration is optional and limited to eight non-empty options.
 
 Do not expose the dashboard directly to the public internet. Put it behind authentication and run it as an unprivileged service on a dedicated host/container. Namespace isolation is a runtime prerequisite, not proof that the overall deployment is hardened. Before production use, perform adversarial tests on the actual deployment environment, including direct-IP attempts, DNS rebinding, redirects, IPv6 special ranges, metadata addresses, browser child processes, WebSockets and resource exhaustion.
+
+## Deployment gate (not production-ready)
+
+The app can be bound to a container interface with `HOST=0.0.0.0`, but that setting is **not** permission to expose it publicly. The current server has no authentication or user isolation, exposes scan history and report endpoints, and writes records to the local filesystem. Do not deploy this prototype as a public service until authentication/authorization, rate limiting and abuse controls, per-user data isolation, durable storage/backups, and deployment-specific adversarial tests are implemented and verified.
+
+A hosting provider's free web-service tier may sleep and may use ephemeral storage. In particular, do not treat a successful health check as proof of production readiness. `GET /api/health` reports `publicDeploymentReady: false` and lists the current blockers. External scanning must remain disabled on any public deployment until the deployment host's Linux network-namespace isolation and egress controls have been tested directly.
+
+For a private, temporary demo only, keep the service access-restricted and use synthetic data. Re-run the full test suite and the external-scan security test matrix on the actual host before considering any broader exposure.
