@@ -16,6 +16,6 @@ services:
       - key: F2R_AUTH_USERNAME
         value: demo
       - key: F2R_AUTH_PASSWORD
-        sync: false
+        generateValue: true
       - key: NODE_VERSION
         value: "22"
