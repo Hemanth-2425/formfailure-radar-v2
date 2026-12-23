@@ -99,6 +99,9 @@ export async function scanAuthorisedPage({
   if (authorised !== true) {
     throw new Error("Explicit confirmation of ownership or written permission is required.");
   }
+  if (typeof exploreDynamicStates !== "boolean") {
+    throw new Error("exploreDynamicStates must be a boolean.");
+  }
   if (!browser) throw new Error("A Playwright browser instance is required.");
   if (!Array.isArray(allowedHosts) || allowedHosts.length === 0) {
     throw new Error("An explicit authorised host allowlist is required.");
