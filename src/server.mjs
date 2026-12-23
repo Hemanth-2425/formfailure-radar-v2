@@ -4,7 +4,7 @@ import { resolve, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { chromium } from "playwright";
-import { compareLatestScans, getScan, listScans, saveScan } from "./history.mjs";
+import { compareLatestScans, getScan, listScans } from "./history.mjs";
 import { explainFindings } from "./explanations.mjs";
 import { externalScanCapability, runExternalScan } from "./external-service.mjs";
 
