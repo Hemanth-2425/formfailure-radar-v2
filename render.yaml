@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: formfailure-radar-v2
+    runtime: node
+    plan: free
+    region: singapore
+    branch: work/f2r-deployment-hardening
+    buildCommand: npm install && npx playwright install --with-deps chromium
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: F2R_EXTERNAL_SCAN_ENABLED
+        value: "false"
+      - key: F2R_AUTH_USERNAME
+        value: demo
+      - key: F2R_AUTH_PASSWORD
+        sync: false
+      - key: NODE_VERSION
+        value: "22"
