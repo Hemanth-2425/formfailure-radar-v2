@@ -147,3 +147,17 @@ test("keeps dynamic UI interactions disabled unless explicitly opted in", async 
     await browser.close();
   }
 });
+
+
+test("rejects invalid exploration settings before creating a browser context", async () => {
+  let created = false;
+  const browser = { async newContext() { created = true; throw new Error("must not create"); } };
+  await assert.rejects(scanAuthorisedPage({
+    browser,
+    url: "https://forms.example",
+    allowedHosts: ["forms.example"],
+    authorised: true,
+    exploreDynamicStates: "yes"
+  }), /exploreDynamicStates must be a boolean/);
+  assert.equal(created, false);
+});
