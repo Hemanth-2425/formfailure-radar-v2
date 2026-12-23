@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node src/server.mjs",
     "install:browsers": "playwright install chromium",
-    "test": "node --test tests/*.test.mjs && node src/runner.mjs",
+    "test": "node --check web/app.js && node --test tests/*.test.mjs && node src/runner.mjs",
     "test:headed": "node src/runner.mjs --headed"
   },
   "devDependencies": {
