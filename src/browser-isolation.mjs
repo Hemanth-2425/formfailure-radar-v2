@@ -1,8 +1,4 @@
 import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { resolve } from "node:path";
-
-const wrapper = resolve(fileURLToPath(new URL("../scripts/chromium-no-network.sh", import.meta.url)));
 
 export function networkNamespaceAvailable({
   platform = process.platform,
@@ -18,9 +14,9 @@ export function networkNamespaceAvailable({
 }
 
 /**
- * Launch Chromium in a separate Linux network namespace. The Node.js parent
- * retains network access for safeGet; Chromium itself has no network device.
- * Fail closed when the kernel/runtime does not permit an isolated namespace.
+ * Chromium is launched as the unshare process itself. Playwright's Chromium
+ * arguments follow the binary path, so the namespace is applied to the whole
+ * browser process tree while the Node parent retains access for safeGet.
  */
 export async function launchIsolatedChromium(chromium, {
   platform = process.platform,
@@ -31,8 +27,9 @@ export async function launchIsolatedChromium(chromium, {
     throw new Error("External scanning is disabled: an isolated Linux network namespace is unavailable.");
   }
   return chromium.launch({
-    executablePath: wrapper,
-    env: { ...env, F2R_CHROMIUM_BINARY: chromium.executablePath() },
+    executablePath: "unshare",
+    args: ["--net", "--", chromium.executablePath()],
+    env,
     headless: true
   });
 }
