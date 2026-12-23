@@ -91,8 +91,21 @@ The PASS/REVIEW/FAIL statuses describe only these bundled sample scenarios. A PA
 - Keep AI-generated explanations labelled as hypotheses if and when that capability is introduced; require human review before acting on recommendations.
 - Keep test runs bounded and respect the target service.
 
-The scoped browser helper and read-only scanner route ordinary HTTP GET requests through the pinned fetch layer, reject non-GET requests, block WebSockets and disable service workers, cap a scan at 100 requests and 10 MB of aggregate response bodies, block downloads, and redact query strings from blocked-request evidence. This is useful defence in depth, but it is not a complete browser or OS network isolation boundary: browser features and implementation mistakes must not be assumed contained by Playwright routing alone. Before external scanning is exposed to users, the integration needs consent UX, adversarial end-to-end tests, and deployment-level egress restrictions that deny private, loopback, link-local and metadata networks. Keep the external scan feature disabled until those controls are verified.
+The scoped browser helper and read-only scanner route ordinary HTTP GET requests through the pinned fetch layer, reject non-GET requests, block WebSockets and disable service workers, cap a scan at 100 requests and 10 MB of aggregate response bodies, block downloads, and redact query strings from blocked-request evidence. This is useful defence in depth, but it is not a complete browser or OS network isolation boundary: browser features and implementation mistakes must not be assumed contained by Playwright routing alone. External scanning requires a Linux runtime where `unshare --net -- true` succeeds. The browser is launched inside that network namespace while the Node parent retains network access for the pinned fetch layer. This prevents browser-originated direct network access even if a page attempts to bypass Playwright routing. The dashboard should still be deployed behind authentication, with least privilege and host-level egress controls. The feature stays disabled when namespace isolation is unavailable.
 
 ## Evaluation approach
 
 Measure detection precision and recall against a labelled test set, reproducibility across repeated runs, evidence completeness, supported journey completion and time required to diagnose a known defect. Publish measured results with sample sizes and test conditions; do not present targets as achieved results.
+
+
+## Authorised external scanning
+
+The dashboard includes an optional external scan workflow. It is disabled by default. On a Linux host where network namespaces are permitted, set:
+
+```bash
+F2R_EXTERNAL_SCAN_ENABLED=true npm start
+```
+
+The server probes `unshare --net -- true` at runtime. If the probe fails, external scanning remains unavailable. The browser process is launched inside its own network namespace; the Node.js parent process handles the approved GET requests through DNS validation, socket pinning, exact-host checks, redirect revalidation and response limits. The UI requires an explicit ownership/written-permission confirmation and the target's exact hostname. It never directly submits forms. Dynamic select-state exploration is optional and limited to eight non-empty options.
+
+Do not expose the dashboard directly to the public internet. Put it behind authentication and run it as an unprivileged service on a dedicated host/container. Namespace isolation is a runtime prerequisite, not proof that the overall deployment is hardened. Before production use, perform adversarial tests on the actual deployment environment, including direct-IP attempts, DNS rebinding, redirects, IPv6 special ranges, metadata addresses, browser child processes, WebSockets and resource exhaustion.
