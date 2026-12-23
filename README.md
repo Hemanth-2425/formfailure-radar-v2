@@ -72,9 +72,10 @@ The PASS/REVIEW/FAIL statuses describe only these bundled sample scenarios. A PA
 - [x] DNS-aware URL policy preflight tests
 - [x] Bounded DNS-pinned HTTP GET primitive and redirect/scope tests
 - [x] Playwright context helper for scoped HTTP routing, non-GET blocking, credential stripping, WebSocket blocking and disabled service workers
-- [x] Read-only external page scanner module with explicit authorisation, exact host scope and opt-in bounded select-driven state exploration (not yet exposed in the dashboard)
-- [ ] Wire the scanner into a user-facing workflow with consent UX, strict target scope and deployment-level network isolation
-- [ ] Authorised external URL scanning with explicit ownership/permission confirmation and strict target scope
+- [x] Read-only external page scanner with exact-host scope and opt-in bounded select-state exploration
+- [x] Dashboard workflow with explicit ownership/written-permission confirmation
+- [x] Chromium network isolation through a separate Linux network namespace; fail closed when unavailable
+- [ ] Production-like adversarial end-to-end testing and deployment hardening
 - [ ] Screenshot evidence and reproducible interaction traces
 - [x] Persistent scan history and check/finding regression comparison (local filesystem storage; no multi-user database)
 - [x] Optional AI-assisted evidence summaries with quote validation and human-review boundaries (requires server API configuration)
