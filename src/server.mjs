@@ -3,6 +3,7 @@ import { readFile, stat } from "node:fs/promises";
 import { resolve, extname, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
+import { timingSafeEqual } from "node:crypto";
 import { chromium } from "playwright";
 import { compareLatestScans, getScan, listScans } from "./history.mjs";
 import { explainFindings } from "./explanations.mjs";
@@ -13,6 +14,38 @@ const webRoot=resolve(root,"web");
 const artifacts=resolve(root,"artifacts");
 const port=Number(process.env.PORT || 4173);
 const host=process.env.HOST || "127.0.0.1";
+const authUser=process.env.F2R_AUTH_USERNAME || "";
+const authPassword=process.env.F2R_AUTH_PASSWORD || "";
+const authRequired=host!=="127.0.0.1" && host!=="localhost";
+if(authRequired && (!authUser || authPassword.length<24)) {
+ console.error("Refusing public bind: set F2R_AUTH_USERNAME and a F2R_AUTH_PASSWORD of at least 24 characters.");
+ process.exit(1);
+}
+const requestWindows=new Map();
+function equalSecret(a,b) {
+ const left=Buffer.from(a),right=Buffer.from(b);
+ return left.length===right.length && timingSafeEqual(left,right);
+}
+function authorised(req) {
+ if(!authRequired) return true;
+ const header=req.headers.authorization || "";
+ if(!header.startsWith("Basic ")) return false;
+ let decoded="";
+ try { decoded=Buffer.from(header.slice(6),"base64").toString("utf8"); } catch { return false; }
+ const split=decoded.indexOf(":");
+ if(split<0) return false;
+ return equalSecret(decoded.slice(0,split),authUser) && equalSecret(decoded.slice(split+1),authPassword);
+}
+function rateLimited(key,limit,windowMs) {
+ const now=Date.now();
+ const current=requestWindows.get(key);
+ if(!current || now-current.startedAt>=windowMs) {
+  requestWindows.set(key,{startedAt:now,count:1});
+  return false;
+ }
+ current.count+=1;
+ return current.count>limit;
+}
 let scanInProgress=false;
 let externalScanInProgress=false;
 const mime={".html":"text/html; charset=utf-8",".css":"text/css; charset=utf-8",".js":"text/javascript; charset=utf-8",".json":"application/json; charset=utf-8"};
@@ -23,7 +56,13 @@ function runScan(){return new Promise((resolveRun,reject)=>{const child=spawn(pr
 const server=createServer(async(req,res)=>{
  try{
   const url=new URL(req.url,"http://localhost");
-  if(req.method==="GET" && url.pathname==="/api/health") return send(res,200,JSON.stringify({ok:true,mode:externalScanCapability()?"authorised-external-scan-enabled":"sample-only",externalScanEnabled:externalScanCapability(),publicDeploymentReady:false,reason:"Authentication, rate limiting, multi-user isolation and durable storage are not implemented."}));
+  if(req.method==="GET" && url.pathname==="/api/health") return send(res,200,JSON.stringify({ok:true,mode:externalScanCapability()?"authorised-external-scan-enabled":"sample-only",externalScanEnabled:externalScanCapability(),publicDeploymentReady:false,reason:"Single-user basic authentication and process-local rate limits are enabled for a restricted demo; multi-user isolation, durable storage and host-specific security verification remain incomplete."}));
+  if(!authorised(req)) {
+   res.writeHead(401,{"www-authenticate":'Basic realm="F2R restricted demo", charset="UTF-8"',"cache-control":"no-store","x-content-type-options":"nosniff"});
+   return res.end("Authentication required.");
+  }
+  if(rateLimited("all-requests",180,60_000)) return send(res,429,JSON.stringify({error:"Request limit reached. Please wait and try again."}));
+  if((req.method==="POST" && ["/api/scan","/api/external-scan","/api/explain"].includes(url.pathname)) && rateLimited("expensive-posts",5,60_000)) return send(res,429,JSON.stringify({error:"Scan/action limit reached. Please wait before retrying."}));
   if(req.method==="GET" && url.pathname==="/api/history") return send(res,200,JSON.stringify(await listScans({historyDir:resolve(artifacts,"history")})));
   if(req.method==="GET" && url.pathname==="/api/history/compare") return send(res,200,JSON.stringify(await compareLatestScans({historyDir:resolve(artifacts,"history")})));
   if(req.method==="GET" && url.pathname.startsWith("/api/history/")) {
