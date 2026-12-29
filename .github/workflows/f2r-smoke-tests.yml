@@ -2,9 +2,9 @@ name: F2R smoke tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, work/f2r-deployment-hardening]
   pull_request:
-    branches: [main]
+    branches: [main, work/f2r-live-check-metrics]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   playwright-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Check out repository

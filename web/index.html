@@ -11,7 +11,7 @@
   <a class="brand" href="/"><span class="brand-mark">F2</span><span>F2R<small>FORM QUALITY INTELLIGENCE</small></span></a>
   <div class="nav-label">WORKSPACE</div><a class="nav active" href="/">◫ &nbsp; Overview</a>
   <div class="nav-label">TOOLS</div><a class="nav" href="#scan">◎ &nbsp; New scan</a><a class="nav" href="#results">▤ &nbsp; Reports</a>
-  <div class="side-note"><span class="dot"></span> Local demo mode <p>Scans the bundled sample form using synthetic data. External URL scanning is not enabled yet.</p></div>
+  <div class="side-note"><span class="dot"></span> Prototype mode <p>Sample scans and optional authorised external checks are available. Public deployment is blocked pending authentication and abuse controls.</p></div>
 </aside>
 <main>
 <header><div><div class="eyebrow">FORM QUALITY INTELLIGENCE</div><h1>Find the failure.<br><em>Explain the cause. Prove the fix.</em></h1></div><div class="top-pill"><span class="dot"></span> Engine ready</div></header>
@@ -24,14 +24,36 @@
 <section class="panel" id="scan">
 <div class="panel-head"><div><div class="eyebrow">01 / NEW SCAN</div><h2>Start a form check</h2></div><span class="tag">SAFE DEMO</span></div>
 <label for="target">Target form</label><div class="target-row"><input id="target" value="Bundled sample registration form" readonly><span class="lock">LOCAL</span></div>
-<p class="help">This first build runs against a bundled test form only. URL-based scanning will be added after the authorisation and network-safety controls are implemented.</p>
+<p class="help">Sample scans use a bundled test form. External scans are available only when explicitly enabled on a Linux host with network-namespace isolation; they remain disabled by default.</p>
 <div class="check-list"><span>✓ Conditional field discovery</span><span>✓ Invalid input validation</span><span>✓ Synthetic valid submission</span><span>✓ Browser error capture</span></div>
 <button id="run-scan" class="primary">▶ &nbsp; Run sample scan</button><div id="progress" class="progress" aria-live="polite"></div>
 </section>
+<section class="panel" id="external-scan">
+<div class="panel-head"><div><div class="eyebrow">02 / AUTHORISED EXTERNAL SCAN</div><h2>Inspect an authorised form</h2></div><span class="tag">READ-ONLY</span></div>
+<label for="external-url">Target URL</label><input id="external-url" class="external-input" type="url" placeholder="https://your-domain.example/form" autocomplete="url">
+<label class="consent"><input id="external-consent" type="checkbox"> I own this target or have written permission to test this exact hostname. I understand the scan is read-only and will not submit forms.</label>
+<label class="consent"><input id="dynamic-explore" type="checkbox"> Explore up to 8 non-empty select options (no form submission).</label>
+<button id="run-external-scan" class="primary" disabled>Run authorised external scan</button>
+<div id="external-status" class="progress" aria-live="polite">Checking whether isolated Chromium is available…</div>
+<p class="help">External scans run only when the server has the feature enabled and Chromium can start inside a separate Linux network namespace. All browser-originated network access is blocked at the namespace boundary; the parent process fetches only validated, exact-host GET requests. If isolation is unavailable, the feature stays disabled.</p>
+</section>
 <section class="panel" id="results">
-<div class="panel-head"><div><div class="eyebrow">02 / LATEST RESULTS</div><h2>Scan report</h2></div><div class="actions"><a id="json-link" class="secondary disabled" href="#">JSON</a><a id="html-link" class="secondary disabled" href="#">HTML</a></div></div>
+<div class="panel-head"><div><div class="eyebrow">03 / LATEST RESULTS</div><h2>Scan report</h2></div><div class="actions"><a id="json-link" class="secondary disabled" href="#">JSON</a><a id="html-link" class="secondary disabled" href="#">HTML</a></div></div>
 <div id="empty" class="empty"><div class="empty-icon">▤</div><strong>No scan run yet</strong><p>Run the sample scan to see checks and evidence here.</p></div>
-<div id="report" hidden><div class="report-summary" id="summary"></div><div class="table-wrap"><table><thead><tr><th>CHECK / FINDING</th><th>RESULT</th><th>DETAIL</th></tr></thead><tbody id="finding-rows"></tbody></table></div><h3>Observed evidence</h3><pre id="evidence"></pre></div>
+<div id="report" hidden><div class="report-summary" id="summary"></div><div class="table-wrap"><table><thead><tr><th>CHECK / FINDING</th><th>RESULT</th><th>DETAIL</th></tr></thead><tbody id="finding-rows"></tbody></table></div><h3>Observed evidence</h3><pre id="evidence"></pre>
+<div class="ai-panel"><div class="panel-head"><div><div class="eyebrow">AI-ASSISTED REVIEW</div><h3>Evidence-backed explanations</h3></div><span class="tag">HUMAN REVIEW REQUIRED</span></div>
+<p class="help">AI output is a hypothesis, not a verified root cause. It must quote the scan evidence and be checked by an engineer.</p>
+<button id="explain-findings" class="secondary" disabled>Generate AI explanations</button>
+<div id="explanation-status" class="progress" aria-live="polite"></div>
+<div id="explanations"></div>
+</div></div>
+</section>
+<section class="panel" id="history">
+<div class="panel-head"><div><div class="eyebrow">04 / SCAN HISTORY</div><h2>Run history & regression view</h2></div><button id="refresh-history" class="secondary refresh-button">↻ Refresh</button></div>
+<div id="history-status" class="help" aria-live="polite">Loading saved scans…</div>
+<div id="history-empty" class="empty" hidden><strong>No saved scans yet</strong><p>Completed sample scans will appear here.</p></div>
+<div class="table-wrap"><table><thead><tr><th>SCAN</th><th>TARGET</th><th>FINDINGS</th><th>REPORT</th></tr></thead><tbody id="history-rows"></tbody></table></div>
+<h3>Latest regression comparison</h3><pre id="history-comparison">Run at least two scans to compare changes.</pre>
 </section>
 <footer>F2R · Prototype build · Only test systems you are authorised to assess.</footer>
 </main>

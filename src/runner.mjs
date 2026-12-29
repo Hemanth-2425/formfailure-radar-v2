@@ -1,6 +1,8 @@
 import { chromium } from "playwright";
 import { auditFormAccessibility } from "./a11y-audit.mjs";
+import { buildChecks } from "./checks.mjs";
 import { renderHtmlReport } from "./html-report.mjs";
+import { saveScan } from "./history.mjs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -79,6 +81,16 @@ try {
     });
   }
 
+  // Audit again after the conditional UI state has changed. A missing audit
+  // must never be represented as a passing dynamic accessibility check.
+  const postInteractionAudit = await auditFormAccessibility(page);
+  evidence.observations.postInteractionAccessibilityAudit = postInteractionAudit;
+  for (const issue of postInteractionAudit.issues) {
+    addFinding({ id: issue.id, severity: issue.severity, title: issue.title,
+      observed: issue.element + ": " + issue.evidence,
+      steps: ["Open the sample form", "Reveal the conditional institution field", "Inspect the reported element"] });
+  }
+
   // Verify deterministic native required-field validation.
   await page.locator("#name").fill("F2R Synthetic Tester");
   await page.locator("#email").fill("not-an-email");
@@ -114,14 +126,22 @@ try {
     });
   }
 
-  evidence.finishedAt = new Date().toISOString();
+  evidence.checks = buildChecks(evidence.observations, findings);
   evidence.summary = {
+    checks: evidence.checks.length,
+    passedChecks: evidence.checks.filter(item => item.status === "PASS").length,
+    reviewChecks: evidence.checks.filter(item => item.status === "REVIEW").length,
+    failedChecks: evidence.checks.filter(item => item.status === "FAIL").length,
     findings: findings.length,
     critical: findings.filter(item => item.severity === "critical").length,
     high: findings.filter(item => item.severity === "high").length,
     medium: findings.filter(item => item.severity === "medium").length,
     low: findings.filter(item => item.severity === "low").length
   };
+  evidence.finishedAt = new Date().toISOString();
+
+  const saved = await saveScan(evidence, { historyDir: resolve(outDir, "history") });
+  Object.assign(evidence, saved);
 
   await mkdir(outDir, { recursive: true });
   await writeFile(resolve(outDir, "f2r-report.json"), JSON.stringify(evidence, null, 2));
