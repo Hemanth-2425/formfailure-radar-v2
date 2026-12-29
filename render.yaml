@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: formfailure-radar-v2
+    runtime: docker
+    plan: free
+    branch: work/f2r-deployment-hardening
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: F2R_EXTERNAL_SCAN_ENABLED
+        value: "false"
+      - key: F2R_AUTH_USERNAME
+        value: demo
+      - key: F2R_AUTH_PASSWORD
+        generateValue: true
+      - key: NODE_VERSION
+        value: "22"

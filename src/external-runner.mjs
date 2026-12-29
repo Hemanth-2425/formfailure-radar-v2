@@ -165,9 +165,15 @@ export async function scanAuthorisedPage({
         observed: "Navigation failed, timed out, or was blocked by the authorised network policy."
       });
     }
+    // A blocked navigation can destroy Chromium's execution context even
+    // when page.goto rejects. Reset to a local blank document before collecting
+    // partial evidence so a network-policy failure remains a report, not a crash.
+    if (report.navigationError) {
+      await page.goto("about:blank", { waitUntil: "domcontentloaded", timeout: 3000 }).catch(() => {});
+    }
     report.httpStatus = response?.status() ?? null;
     report.finalUrl = safeTargetLabel(page.url());
-    report.observations.title = await page.title();
+    report.observations.title = await page.title().catch(() => "Unavailable after blocked navigation");
     report.observations.forms = await page.locator("form").evaluateAll(forms =>
       forms.map(form => {
         let actionHost = null;
